@@ -66,6 +66,21 @@ const migrations: string[] = [
   );
   CREATE INDEX events_start ON events(start_at);
   `,
+  `
+  CREATE TABLE notes (
+    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
+    items TEXT, color TEXT, pinned INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0,
+    labels TEXT NOT NULL DEFAULT '', reminder_at INTEGER, notif_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE pages (
+    id TEXT PRIMARY KEY NOT NULL, parent_id TEXT, kind TEXT NOT NULL DEFAULT 'page',
+    title TEXT NOT NULL DEFAULT '', blocks TEXT NOT NULL DEFAULT '[]', schema TEXT, props TEXT NOT NULL DEFAULT '{}',
+    favorite INTEGER NOT NULL DEFAULT 0, sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE INDEX pages_parent ON pages(parent_id);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
