@@ -103,6 +103,16 @@ const migrations: string[] = [
   );
   ALTER TABLE tasks ADD COLUMN goal_id TEXT;
   `,
+  `
+  ALTER TABLE journal ADD COLUMN title TEXT;
+  ALTER TABLE journal ADD COLUMN gratitude TEXT;
+  ALTER TABLE journal ADD COLUMN activities TEXT;
+  ALTER TABLE journal ADD COLUMN photos TEXT;
+  ALTER TABLE journal ADD COLUMN prompt TEXT;
+  ALTER TABLE journal ADD COLUMN tags TEXT;
+  ALTER TABLE journal ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
+  CREATE INDEX journal_day ON journal(day);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
