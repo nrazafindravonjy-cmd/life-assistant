@@ -81,6 +81,28 @@ const migrations: string[] = [
   );
   CREATE INDEX pages_parent ON pages(parent_id);
   `,
+  `
+  ALTER TABLE habits ADD COLUMN schedule TEXT NOT NULL DEFAULT '1111111';
+  ALTER TABLE habits ADD COLUMN target INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE habits ADD COLUMN unit TEXT;
+  ALTER TABLE habits ADD COLUMN reminder TEXT;
+  ALTER TABLE habits ADD COLUMN notif_ids TEXT;
+  ALTER TABLE habits ADD COLUMN goal_id TEXT;
+  ALTER TABLE habits ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE habits ADD COLUMN sort REAL NOT NULL DEFAULT 0;
+  ALTER TABLE habit_logs ADD COLUMN count INTEGER NOT NULL DEFAULT 1;
+  CREATE TABLE goals (
+    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, why TEXT, area TEXT, deadline TEXT,
+    status TEXT NOT NULL DEFAULT 'active', color TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE milestones (
+    id TEXT PRIMARY KEY NOT NULL, goal_id TEXT NOT NULL, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+    due_date TEXT, sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  ALTER TABLE tasks ADD COLUMN goal_id TEXT;
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {

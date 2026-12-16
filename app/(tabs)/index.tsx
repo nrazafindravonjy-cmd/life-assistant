@@ -7,6 +7,7 @@ import { today } from '../../lib/db';
 import { addDays } from '../../lib/dates';
 import { dayStart, fmtTime, Occurrence, occurrences } from '../../lib/events';
 import { listTasks, Task, toggleDone } from '../../lib/tasks';
+import { todayProgress } from '../../lib/habits';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
 import { modules, openModule } from '../../lib/modules';
@@ -51,13 +52,11 @@ export default function Today() {
     const dn = await db.getFirstAsync<{ n: number }>(
       `SELECT COUNT(*) n FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND done = 1 AND date(completed_at / 1000, 'unixepoch', 'localtime') = ?`, day);
     setDoneToday(dn?.n ?? 0);
-    const h = await db.getFirstAsync<{ t: number; d: number }>(
-      `SELECT (SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL) t,
-              (SELECT COUNT(*) FROM habit_logs WHERE day = ? AND deleted_at IS NULL) d`, day);
+    const hp = await todayProgress(db);
     const s = await db.getFirstAsync<{ s: number }>(
       `SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE day = ? AND kind = 'expense' AND deleted_at IS NULL`, day);
     const m = await db.getFirstAsync<{ mood: number }>(`SELECT mood FROM journal WHERE day = ? AND deleted_at IS NULL`, day);
-    setStats({ habitsTotal: h?.t ?? 0, habitsDone: h?.d ?? 0, spent: s?.s ?? 0, mood: m?.mood ?? null });
+    setStats({ habitsTotal: hp.total, habitsDone: hp.done, spent: s?.s ?? 0, mood: m?.mood ?? null });
   }, [db, day]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
