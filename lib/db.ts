@@ -34,6 +34,29 @@ const migrations: string[] = [
     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
   );
   `,
+  `
+  ALTER TABLE tasks ADD COLUMN status TEXT NOT NULL DEFAULT 'todo';
+  ALTER TABLE tasks ADD COLUMN recurrence TEXT;
+  ALTER TABLE tasks ADD COLUMN reminder_at INTEGER;
+  ALTER TABLE tasks ADD COLUMN notif_id TEXT;
+  ALTER TABLE tasks ADD COLUMN completed_at INTEGER;
+  ALTER TABLE tasks ADD COLUMN sort REAL NOT NULL DEFAULT 0;
+  CREATE INDEX tasks_project ON tasks(project_id);
+  CREATE INDEX tasks_parent ON tasks(parent_id);
+  CREATE TABLE projects (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, color TEXT, archived INTEGER NOT NULL DEFAULT 0,
+    sort REAL NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE tags (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL UNIQUE,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE task_tags (
+    task_id TEXT NOT NULL, tag_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+    PRIMARY KEY (task_id, tag_id)
+  );
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {

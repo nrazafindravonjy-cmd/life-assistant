@@ -1,18 +1,18 @@
-import * as Crypto from 'expo-crypto';
-import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { nowMs, today } from '../../lib/db';
+import { today } from '../../lib/db';
+import { listTasks, Task, toggleDone } from '../../lib/tasks';
+import { QuickAdd } from '../../ui/QuickAdd';
+import { TaskRow } from '../../ui/TaskRow';
 import { modules } from '../../lib/modules';
 import { fonts, tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
-type Task = { id: string; title: string; done: number };
 type Stats = { habitsDone: number; habitsTotal: number; spent: number; mood: number | null };
 const moods = ['', 'Low', 'Meh', 'Okay', 'Good', 'Great'];
 
@@ -38,14 +38,15 @@ export default function Today() {
   const { p } = useTheme();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [stats, setStats] = useState<Stats>({ habitsDone: 0, habitsTotal: 0, spent: 0, mood: null });
-  const [draft, setDraft] = useState('');
+  const [doneToday, setDoneToday] = useState(0);
   const day = today();
   const now = new Date();
 
   const load = useCallback(async () => {
-    setTasks(await db.getAllAsync<Task>(
-      `SELECT id, title, done FROM tasks WHERE deleted_at IS NULL AND (due_date IS NULL OR due_date <= ?)
-       AND (done = 0 OR date(updated_at / 1000, 'unixepoch', 'localtime') = ?) ORDER BY done, priority DESC, created_at`, day, day));
+    setTasks(await listTasks(db, 'today'));
+    const dn = await db.getFirstAsync<{ n: number }>(
+      `SELECT COUNT(*) n FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND done = 1 AND date(completed_at / 1000, 'unixepoch', 'localtime') = ?`, day);
+    setDoneToday(dn?.n ?? 0);
     const h = await db.getFirstAsync<{ t: number; d: number }>(
       `SELECT (SELECT COUNT(*) FROM habits WHERE deleted_at IS NULL) t,
               (SELECT COUNT(*) FROM habit_logs WHERE day = ? AND deleted_at IS NULL) d`, day);
@@ -57,24 +58,10 @@ export default function Today() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  async function addTask() {
-    const title = draft.trim();
-    if (!title) return;
-    const t = nowMs();
-    await db.runAsync('INSERT INTO tasks (id, title, due_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?)', Crypto.randomUUID(), title, day, t, t);
-    setDraft('');
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    load();
-  }
+  const toggle = async (t: Task) => { await toggleDone(db, t); load(); };
 
-  async function toggle(task: Task) {
-    Haptics.selectionAsync();
-    await db.runAsync('UPDATE tasks SET done = ?, updated_at = ? WHERE id = ?', task.done ? 0 : 1, nowMs(), task.id);
-    load();
-  }
-
-  const open = tasks.filter((t) => !t.done).length;
-  const pct = tasks.length ? Math.round(((tasks.length - open) / tasks.length) * 100) : 0;
+  const open = tasks.length;
+  const pct = open + doneToday ? Math.round((doneToday / (open + doneToday)) * 100) : 0;
   const dateLabel = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -105,23 +92,9 @@ export default function Today() {
           <T v="h2">Today</T>
           <T v="label" soft>{open} open</T>
         </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 4 }}>
-          <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={addTask} returnKeyType="done"
-            placeholder="Add something…" placeholderTextColor={p.inkSoft} accessibilityLabel="New task"
-            style={{ flex: 1, height: 44, borderRadius: 14, paddingHorizontal: 14, backgroundColor: p.glass, fontFamily: fonts.regular, fontSize: 15, color: p.ink }} />
-          <Pressable onPress={addTask} accessibilityLabel="Add task"
-            style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: p.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <T color={p.bg} style={{ fontFamily: fonts.bold, fontSize: 22, lineHeight: 26 }}>+</T>
-          </Pressable>
-        </View>
+        <QuickAdd defaults={{ due_date: day }} onAdded={load} placeholder="Add something…" />
         {tasks.length === 0 && <T soft style={{ paddingVertical: 12 }}>Nothing planned. Enjoy the calm.</T>}
-        {tasks.map((t, i) => (
-          <Pressable key={t.id} onPress={() => toggle(t)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: i < tasks.length - 1 ? 1 : 0, borderColor: p.line }}>
-            <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: t.done ? p.accent : p.inkSoft, backgroundColor: t.done ? p.accent : 'transparent' }} />
-            <T style={{ flex: 1, textDecorationLine: t.done ? 'line-through' : 'none', opacity: t.done ? 0.5 : 1 }}>{t.title}</T>
-          </Pressable>
-        ))}
+        {tasks.map((t, i) => <TaskRow key={t.id} task={t} onToggle={toggle} last={i === tasks.length - 1} />)}
       </Glass>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
