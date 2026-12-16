@@ -6,11 +6,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { AppState, Platform, useColorScheme } from 'react-native';
 import { initDb } from '../lib/db';
 import { getDbKey, hasPin } from '../lib/security';
 import { palettes, ThemeCtx, ThemeMode } from '../lib/theme';
 import { LockScreen } from '../ui/LockScreen';
+import { refreshWidgets } from '../widgets/handler';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,7 +35,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'background') leftAt.current = Date.now();
+      if (s === 'background') { leftAt.current = Date.now(); if (Platform.OS === 'android') refreshWidgets(); }
       if (s === 'active' && leftAt.current && Date.now() - leftAt.current > RELOCK_AFTER_MS) setLock((l) => (l === 'open' ? 'unlock' : l));
     });
     return () => sub.remove();

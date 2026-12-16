@@ -67,6 +67,34 @@
           "microphonePermission": "Allow The Life Assistant to hear your voice commands.",
           "speechRecognitionPermission": "Allow The Life Assistant to turn your voice into text."
         }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "Today",
+              "label": "Today",
+              "description": "Your tasks, events and habits for today",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Quick",
+              "label": "Quick add",
+              "description": "Add a task, an expense or a journal entry",
+              "minWidth": "250dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "resizeMode": "horizontal"
+            }
+          ]
+        }
       ]
     ],
     "experiments": {
