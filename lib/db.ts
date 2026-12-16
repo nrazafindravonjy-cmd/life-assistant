@@ -1,0 +1,56 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+/**
+ * Ordered schema migrations. Never edit a shipped entry: append a new one.
+ * Every table carries id (UUID), created_at / updated_at (ms) and deleted_at
+ * so that Wi-Fi sync can merge changes and propagate deletions later.
+ */
+const migrations: string[] = [
+  `
+  CREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+  CREATE TABLE tasks (
+    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, notes TEXT,
+    done INTEGER NOT NULL DEFAULT 0, priority INTEGER NOT NULL DEFAULT 0,
+    due_date TEXT, project_id TEXT, parent_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE INDEX tasks_due ON tasks(due_date);
+  CREATE TABLE habits (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, color TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE habit_logs (
+    id TEXT PRIMARY KEY NOT NULL, habit_id TEXT NOT NULL, day TEXT NOT NULL,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+    UNIQUE(habit_id, day)
+  );
+  CREATE TABLE transactions (
+    id TEXT PRIMARY KEY NOT NULL, amount INTEGER NOT NULL, kind TEXT NOT NULL,
+    category TEXT, note TEXT, day TEXT NOT NULL,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE journal (
+    id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, mood INTEGER, energy INTEGER, body TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  `,
+];
+
+export async function initDb(db: SQLiteDatabase, key: string) {
+  // SQLCipher: the key must be the first statement on the connection.
+  await db.execAsync(`PRAGMA key = "x'${key}'";`);
+  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  let v = row?.user_version ?? 0;
+  for (; v < migrations.length; v++) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(migrations[v]);
+    });
+    await db.execAsync(`PRAGMA user_version = ${v + 1}`);
+  }
+}
+
+export const today = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const formatAriary = (n: number) => `${Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ')} Ar`;
