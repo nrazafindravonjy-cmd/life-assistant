@@ -54,7 +54,20 @@
         }
       ],
       "expo-font",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "llama.rn",
+        {
+          "enableOpenCL": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow The Life Assistant to hear your voice commands.",
+          "speechRecognitionPermission": "Allow The Life Assistant to turn your voice into text."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

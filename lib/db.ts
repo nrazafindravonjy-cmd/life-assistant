@@ -213,6 +213,9 @@ const migrations: string[] = [
   CREATE TABLE asset_logs (id TEXT PRIMARY KEY NOT NULL, asset_id TEXT NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, cost INTEGER,
     odometer INTEGER, next_day TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
   `,
+  `
+  CREATE TABLE ai_messages (id TEXT PRIMARY KEY NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
