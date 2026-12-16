@@ -181,6 +181,16 @@ const migrations: string[] = [
     UNIQUE(med_id, day, slot)
   );
   `,
+  `
+  CREATE TABLE test_results (
+    id TEXT PRIMARY KEY NOT NULL, test TEXT NOT NULL, day TEXT NOT NULL, scores TEXT NOT NULL, answers TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE reviews (
+    id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL, period TEXT NOT NULL, answers TEXT NOT NULL DEFAULT '{}', rating INTEGER,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {

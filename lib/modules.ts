@@ -14,7 +14,7 @@ export const modules: ModuleDef[] = [
 ];
 
 /** Built modules have their own screen; the rest show the "coming soon" page. */
-const routes: Record<string, string> = { tasks: '/tasks', calendar: '/calendar', habits: '/habits', journal: '/journal', health: '/health', notes: '/notes', finance: '/money' };
+const routes: Record<string, string> = { tasks: '/tasks', calendar: '/calendar', habits: '/habits', journal: '/journal', health: '/health', self: '/self', notes: '/notes', finance: '/money' };
 
 export function openModule(id: string, push: (href: never) => void) {
   push((routes[id] ?? { pathname: '/module/[id]', params: { id } }) as never);
