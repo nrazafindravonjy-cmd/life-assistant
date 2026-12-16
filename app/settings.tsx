@@ -1,48 +1,45 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, Switch, View } from 'react-native';
 import { bioAvailable, bioEnabled, setBioEnabled } from '../lib/security';
 import { ThemeMode, useTheme } from '../lib/theme';
-import { Stamp } from '../ui/Stamp';
+import { Glass } from '../ui/Glass';
+import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
 
 export default function Settings() {
   const { p, mode, setMode } = useTheme();
-  const insets = useSafeAreaInsets();
   const [bio, setBio] = useState(false);
   const [canBio, setCanBio] = useState(false);
 
   useEffect(() => { bioEnabled().then(setBio); bioAvailable().then(setCanBio); }, []);
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, gap: 14 }}>
-      <Pressable onPress={() => router.back()} hitSlop={12}><T v="mono">← TODAY</T></Pressable>
-      <T v="display">Settings</T>
-      <Stamp color={p.paper}>
-        <T v="title" style={{ marginBottom: 12 }}>Theme</T>
+    <Screen tabs={false}>
+      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+      <T v="hero">Settings</T>
+      <Glass style={{ padding: 18, gap: 12 }}>
+        <T v="semibold">Theme</T>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {(['system', 'light', 'dark'] as ThemeMode[]).map((m) => (
             <Pressable key={m} onPress={() => setMode(m)}
-              style={{ flex: 1, paddingVertical: 12, alignItems: 'center', backgroundColor: mode === m ? p.dark : 'transparent', borderWidth: 1, borderColor: p.dark }}>
-              <T v="mono" color={mode === m ? p.onDark : p.ink}>{m.toUpperCase()}</T>
+              style={{ flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: mode === m ? p.ink : p.glass }}>
+              <T v="medium" color={mode === m ? p.bg : p.ink}>{m[0].toUpperCase() + m.slice(1)}</T>
             </Pressable>
           ))}
         </View>
-      </Stamp>
-      <Stamp color={p.paper}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flex: 1 }}>
-            <T v="title">Fingerprint</T>
-            <T v="body" color={p.inkSoft}>{canBio ? 'Unlock with your fingerprint.' : 'No fingerprint enrolled on this phone.'}</T>
-          </View>
-          <Switch disabled={!canBio} value={bio} onValueChange={(v) => { setBio(v); setBioEnabled(v); }} />
+      </Glass>
+      <Glass style={{ padding: 18, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <T v="semibold">Fingerprint</T>
+          <T v="label" soft>{canBio ? 'Unlock with your fingerprint.' : 'No fingerprint enrolled on this phone.'}</T>
         </View>
-      </Stamp>
-      <Stamp color={p.dark}>
-        <T v="title" color={p.onDark}>Privacy</T>
-        <T v="body" color={p.onDark} style={{ marginTop: 6 }}>All data stays on this phone in an encrypted database (SQLCipher, 256-bit key in the Android Keystore).</T>
-      </Stamp>
-    </ScrollView>
+        <Switch disabled={!canBio} value={bio} trackColor={{ true: p.accent }} onValueChange={(v) => { setBio(v); setBioEnabled(v); }} />
+      </Glass>
+      <Glass style={{ padding: 18, gap: 6 }}>
+        <T v="semibold">Privacy</T>
+        <T v="label" soft>All data stays on this phone in an encrypted database (SQLCipher, 256-bit key kept in the Android Keystore).</T>
+      </Glass>
+    </Screen>
   );
 }

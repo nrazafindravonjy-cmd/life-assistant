@@ -19,9 +19,9 @@
 - Backup: automatic encrypted weekly export file, copied to the PC when connected; manual export/import any time.
 
 ## 4. Design
-- Perforated "postage stamp" cards, alternating cream/black cards, large numerals, small code labels (e.g. "LA.SYS 000421"), generated gradients instead of photos.
-- Distinctive typography (to be proposed in a mockup), light + dark themes.
-- Home = Today dashboard (agenda, tasks, habits, budget, mood, AI briefing), each module reachable from a stamp grid.
+- Calm, light glassmorphism: frosted translucent rounded cards over a misty ocean background with layered waves; black, white and one ocean-blue accent.
+- Typography: Figtree, extra-bold headings. Light + dark (deep ocean) themes.
+- Home = Today dashboard (day progress, tasks, habits, spending, mood, "Jump back in" carousel); floating bottom tab bar: Today, Tasks, Notes, Money, More.
 
 ## 5. Modules
 1. **Notes & Databases** — quick notes (Keep-like: colors, checklists, pins, labels, reminders) and Notion-like pages: nested pages, blocks (text, headings, lists, toggles, code, images, embeds), databases with properties and views (table, kanban, calendar, gallery, list), filters, sorts, templates.

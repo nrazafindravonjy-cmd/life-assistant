@@ -1,6 +1,4 @@
-import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
-import { Manrope_500Medium, Manrope_700Bold } from '@expo-google-fonts/manrope';
-import { Unbounded_300Light, Unbounded_700Bold } from '@expo-google-fonts/unbounded';
+import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold } from '@expo-google-fonts/figtree';
 import { useFonts } from 'expo-font';
 import * as SecureStore from 'expo-secure-store';
 import { Stack } from 'expo-router';
@@ -19,7 +17,7 @@ SplashScreen.preventAutoHideAsync();
 const RELOCK_AFTER_MS = 60_000;
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Unbounded_300Light, Unbounded_700Bold, Manrope_500Medium, Manrope_700Bold, JetBrainsMono_500Medium });
+  const [fontsLoaded] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold });
   const system = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>('system');
   const [lock, setLock] = useState<'loading' | 'setup' | 'unlock' | 'open'>('loading');
@@ -53,13 +51,13 @@ export default function RootLayout() {
   if (!fontsLoaded || lock === 'loading' || !dbKey) return null;
 
   return (
-    <ThemeCtx.Provider value={{ p, mode, setMode }}>
+    <ThemeCtx.Provider value={{ p, dark: scheme === 'dark', mode, setMode }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {lock !== 'open' ? (
         <LockScreen mode={lock} onDone={() => setLock('open')} />
       ) : (
         <SQLiteProvider databaseName="life.db" onInit={(db) => initDb(db, dbKey)}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg }, animation: 'fade_from_bottom' }} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg }, animation: 'fade' }} />
         </SQLiteProvider>
       )}
     </ThemeCtx.Provider>

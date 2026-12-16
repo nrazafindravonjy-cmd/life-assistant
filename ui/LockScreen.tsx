@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { bioAvailable, bioEnabled, bioUnlock, checkPin, setBioEnabled, setPin } from '../lib/security';
-import { gradients, useTheme } from '../lib/theme';
-import { Stamp } from './Stamp';
+import { fonts, useTheme } from '../lib/theme';
 import { T } from './Text';
+import { Waves } from './Waves';
 
 type Props = { mode: 'setup' | 'unlock'; onDone: () => void };
 
@@ -24,7 +25,7 @@ export function LockScreen({ mode, onDone }: Props) {
     })();
   }, [mode]);
 
-  const title = mode === 'unlock' ? 'Welcome back' : first ? 'Confirm your PIN' : 'Create a PIN';
+  const title = mode === 'unlock' ? 'Breathe in.' : first ? 'Once more.' : 'Choose a PIN.';
 
   async function submit(value: string) {
     if (mode === 'unlock') {
@@ -43,41 +44,52 @@ export function LockScreen({ mode, onDone }: Props) {
   function press(k: string) {
     Haptics.selectionAsync();
     setError('');
-    if (k === '<') return setPinValue((s) => s.slice(0, -1));
+    if (k === 'del') return setPinValue((s) => s.slice(0, -1));
     if (k === 'ok') return pin.length >= 4 && submit(pin);
+    if (k === 'bio') return bioUnlock().then((ok) => ok && onDone());
     const next = (pin + k).slice(0, 8);
     setPinValue(next);
     if (mode === 'unlock' && next.length >= 4) checkPin(next).then((ok) => ok && onDone());
   }
 
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', mode === 'unlock' && bio ? 'bio' : '<', '0', 'ok'];
+  const left = mode === 'unlock' ? (bio ? 'bio' : '') : 'ok';
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', left, '0', 'del'];
+
+  const icon = (k: string) =>
+    k === 'del' ? (
+      <Svg width={26} height={20} viewBox="0 0 26 20" fill="none" stroke={p.ink} strokeWidth={1.8}><Path d="M8 1h16v18H8L1 10z" /><Path d="M12 6l8 8M20 6l-8 8" /></Svg>
+    ) : k === 'bio' ? (
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={p.ink} strokeWidth={1.8}><Circle cx={12} cy={12} r={9} /><Circle cx={12} cy={12} r={4} /></Svg>
+    ) : k === 'ok' ? (
+      <T v="semibold">OK</T>
+    ) : (
+      <T style={{ fontFamily: fonts.bold, fontSize: 26 }}>{k}</T>
+    );
 
   return (
-    <View style={{ flex: 1, backgroundColor: p.bg, padding: 24, paddingTop: 80, gap: 20 }}>
-      <Stamp gradient={gradients.today} style={{ height: 170 }}>
-        <T v="mono" color="#fff">LA.SYS 000001 · SECURE</T>
-        <View style={{ flex: 1 }} />
-        <T v="display" color="#fff">{title}</T>
-      </Stamp>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, height: 24, alignItems: 'center' }}>
-        {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
-          <View key={i} style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: p.ink, backgroundColor: i < pin.length ? p.ink : 'transparent' }} />
-        ))}
+    <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <Waves />
+      <View style={{ flex: 1, paddingHorizontal: 28, paddingTop: 110, alignItems: 'center', gap: 22 }}>
+        <T v="label" soft>The Life Assistant</T>
+        <T v="hero" style={{ fontSize: 42, lineHeight: 48 }}>{title}</T>
+        <View style={{ flexDirection: 'row', gap: 14, height: 14 }}>
+          {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
+            <View key={i} style={{ width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: p.ink, backgroundColor: i < pin.length ? p.ink : 'transparent' }} />
+          ))}
+        </View>
+        <T v="label" color="#9B2C2C" style={{ minHeight: 16 }}>{error}</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18, width: '100%' }}>
+          {keys.map((k, i) =>
+            k === '' ? <View key={i} style={{ width: '30%', height: 72 }} /> : (
+              <Pressable key={i} onPress={() => press(k)} onLongPress={() => k === 'del' && setPinValue('')}
+                accessibilityLabel={k === 'del' ? 'Delete' : k === 'bio' ? 'Fingerprint' : k}
+                style={({ pressed }) => ({ width: '30%', height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: p.glass, borderWidth: 1, borderColor: p.glassBorder, opacity: pressed ? 0.6 : 1 })}>
+                {icon(k)}
+              </Pressable>
+            ))}
+        </View>
+        {mode === 'setup' && <T v="label" soft style={{ textAlign: 'center' }}>4 to 8 digits. Your data stays encrypted on this phone.</T>}
       </View>
-      <T v="mono" color={p.accent} style={{ textAlign: 'center', minHeight: 14 }}>{error.toUpperCase()}</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
-        {keys.map((k) => (
-          <Pressable
-            key={k}
-            onPress={() => (k === 'bio' ? bioUnlock().then((ok) => ok && onDone()) : press(k))}
-            onLongPress={() => k === '<' && setPinValue('')}
-            style={({ pressed }) => ({ width: '31%', height: 64, alignItems: 'center', justifyContent: 'center', borderRadius: 4, backgroundColor: pressed ? p.line : p.paper })}
-          >
-            <T v={k.length === 1 ? 'title' : 'mono'}>{k === '<' ? '⌫' : k === 'bio' ? 'FINGERPRINT' : k === 'ok' ? 'OK' : k}</T>
-          </Pressable>
-        ))}
-      </View>
-      {mode === 'setup' && <T v="body" color={p.inkSoft} style={{ textAlign: 'center' }}>4 to 8 digits. Your data is encrypted on this phone.</T>}
     </View>
   );
 }

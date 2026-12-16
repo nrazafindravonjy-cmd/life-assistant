@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
       <T v="title">Page not found</T>
-      <Link href="/"><T v="bold">Back to Today</T></Link>
+      <Link href="/"><T v="semibold">Back to Today</T></Link>
     </View>
   );
 }

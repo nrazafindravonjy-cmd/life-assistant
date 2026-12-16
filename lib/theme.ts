@@ -1,40 +1,40 @@
 import { createContext, useContext } from 'react';
 
 export type Palette = {
-  bg: string; paper: string; ink: string; inkSoft: string;
-  dark: string; onDark: string; line: string; accent: string;
+  bg: string; ink: string; inkSoft: string; accent: string; onAccent: string;
+  glass: string; glassBorder: string; line: string; waves: string[]; sky: [string, string, string];
 };
 
 export const palettes: Record<'light' | 'dark', Palette> = {
-  light: { bg: '#E9E4D6', paper: '#F7F1DF', ink: '#121212', inkSoft: '#5B574C', dark: '#111111', onDark: '#F7F1DF', line: '#D8CFB6', accent: '#E2552C' },
-  dark: { bg: '#0B0B0C', paper: '#1A1917', ink: '#F2ECDA', inkSoft: '#A29D8E', dark: '#F2ECDA', onDark: '#111111', line: '#2C2A26', accent: '#FF7A45' },
+  light: {
+    bg: '#EEF2F5', ink: '#141414', inkSoft: '#55575E', accent: '#2F5D7C', onAccent: '#FFFFFF',
+    glass: 'rgba(255,255,255,0.62)', glassBorder: 'rgba(255,255,255,0.9)', line: 'rgba(20,20,20,0.07)',
+    waves: ['#B7CADB', '#C9D8E4', '#D2DFE9', '#BFD1E0', '#AFC4D6'], sky: ['#DCE6EE', '#EEF2F5', '#E3EBF1'],
+  },
+  dark: {
+    bg: '#0E1A24', ink: '#F2F5F8', inkSoft: '#9AA8B5', accent: '#8FB8D6', onAccent: '#0E1A24',
+    glass: 'rgba(255,255,255,0.07)', glassBorder: 'rgba(255,255,255,0.12)', line: 'rgba(255,255,255,0.08)',
+    waves: ['#1E3446', '#17293A', '#1A2E40', '#203A50', '#26445C'], sky: ['#13222F', '#0E1A24', '#112130'],
+  },
 };
 
 export const fonts = {
-  display: 'Unbounded_700Bold',
-  displayLight: 'Unbounded_300Light',
-  body: 'Manrope_500Medium',
-  bodyBold: 'Manrope_700Bold',
-  mono: 'JetBrainsMono_500Medium',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
+  black: 'Figtree_800ExtraBold',
 };
 
-// Generated gradients used instead of photos, one per module.
-export const gradients: Record<string, [string, string, string]> = {
-  today: ['#FF8A3D', '#F64C72', '#5B2A86'],
-  tasks: ['#1B3B6F', '#3E7CB1', '#A7D3F2'],
-  calendar: ['#0F5132', '#38A169', '#E9F5A1'],
-  notes: ['#2B1E3F', '#7B4FA0', '#F2B5D4'],
-  habits: ['#FFB347', '#FF6F3C', '#8F1D2C'],
-  journal: ['#14213D', '#E63946', '#F1C27D'],
-  finance: ['#003D2E', '#00A676', '#F5E663'],
-  health: ['#3D0C11', '#D62246', '#FFC1CF'],
-  self: ['#0B132B', '#5BC0BE', '#F7F7FF'],
-  lists: ['#5F0F40', '#FB8B24', '#FFE8A3'],
-  ai: ['#090979', '#7F00FF', '#00D4FF'],
+/** Soft ocean tones for module tiles. */
+export const tiles: Record<string, [string, string]> = {
+  tasks: ['#7FA0B8', '#C9D8E4'], calendar: ['#9FB8CC', '#DCE6EE'], notes: ['#5F86A3', '#B7CADB'],
+  habits: ['#AFC4D6', '#E3EBF1'], journal: ['#8AA7BE', '#D2DFE9'], finance: ['#6E93AE', '#C9D8E4'],
+  health: ['#9DB5C9', '#E3EBF1'], self: ['#557C99', '#AFC4D6'], lists: ['#B7CADB', '#EEF2F5'], ai: ['#3F6A89', '#9FB8CC'],
 };
 
 export type ThemeMode = 'system' | 'light' | 'dark';
-export const ThemeCtx = createContext<{ p: Palette; mode: ThemeMode; setMode: (m: ThemeMode) => void }>({
-  p: palettes.light, mode: 'system', setMode: () => {},
+export const ThemeCtx = createContext<{ p: Palette; dark: boolean; mode: ThemeMode; setMode: (m: ThemeMode) => void }>({
+  p: palettes.light, dark: false, mode: 'system', setMode: () => {},
 });
 export const useTheme = () => useContext(ThemeCtx);
