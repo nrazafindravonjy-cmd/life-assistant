@@ -57,6 +57,15 @@ const migrations: string[] = [
     PRIMARY KEY (task_id, tag_id)
   );
   `,
+  `
+  CREATE TABLE events (
+    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL, notes TEXT, location TEXT, color TEXT,
+    start_at INTEGER NOT NULL, end_at INTEGER NOT NULL, all_day INTEGER NOT NULL DEFAULT 0,
+    recurrence TEXT, reminder_min INTEGER, notif_id TEXT, notif_at INTEGER, task_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE INDEX events_start ON events(start_at);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {

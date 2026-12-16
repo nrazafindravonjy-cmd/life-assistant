@@ -4,10 +4,12 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { today } from '../../lib/db';
+import { addDays } from '../../lib/dates';
+import { dayStart, fmtTime, Occurrence, occurrences } from '../../lib/events';
 import { listTasks, Task, toggleDone } from '../../lib/tasks';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
-import { modules } from '../../lib/modules';
+import { modules, openModule } from '../../lib/modules';
 import { fonts, tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
@@ -39,11 +41,13 @@ export default function Today() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [stats, setStats] = useState<Stats>({ habitsDone: 0, habitsTotal: 0, spent: 0, mood: null });
   const [doneToday, setDoneToday] = useState(0);
+  const [events, setEvents] = useState<Occurrence[]>([]);
   const day = today();
   const now = new Date();
 
   const load = useCallback(async () => {
     setTasks(await listTasks(db, 'today'));
+    setEvents(await occurrences(db, dayStart(day), dayStart(addDays(day, 1))));
     const dn = await db.getFirstAsync<{ n: number }>(
       `SELECT COUNT(*) n FROM tasks WHERE deleted_at IS NULL AND parent_id IS NULL AND done = 1 AND date(completed_at / 1000, 'unixepoch', 'localtime') = ?`, day);
     setDoneToday(dn?.n ?? 0);
@@ -83,8 +87,23 @@ export default function Today() {
         <Ring pct={pct} />
         <View style={{ flex: 1 }}>
           <T v="semibold">Your day at a glance</T>
-          <T v="label" soft>{open} tasks left · {stats.habitsDone} of {stats.habitsTotal} habits</T>
+          <T v="label" soft>{open} tasks left · {events.length} events · {stats.habitsDone} of {stats.habitsTotal} habits</T>
         </View>
+      </Glass>
+
+      <Glass onPress={() => router.push('/calendar')} style={{ paddingHorizontal: 18, paddingVertical: 14, gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <T v="h2">Schedule</T>
+          <T v="label" soft>Open calendar ›</T>
+        </View>
+        {events.length === 0 && <T soft>No events today.</T>}
+        {events.slice(0, 4).map((e) => (
+          <View key={`${e.id}${e.start}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
+            <View style={{ width: 4, height: 30, borderRadius: 2, backgroundColor: e.color ?? p.accent }} />
+            <T v="label" soft style={{ width: 44 }}>{e.all_day ? 'All day' : fmtTime(e.start)}</T>
+            <T v="medium" style={{ flex: 1 }} numberOfLines={1}>{e.title}</T>
+          </View>
+        ))}
       </Glass>
 
       <Glass style={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8 }}>
@@ -116,7 +135,7 @@ export default function Today() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
         {modules.map((m) => (
-          <Pressable key={m.id} onPress={() => router.push({ pathname: '/module/[id]', params: { id: m.id } })} style={{ width: 136 }}>
+          <Pressable key={m.id} onPress={() => openModule(m.id, router.push)} style={{ width: 136 }}>
             <Svg width={136} height={136}>
               <Defs><LinearGradient id={`t${m.id}`} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={tiles[m.id][0]} /><Stop offset="1" stopColor={tiles[m.id][1]} /></LinearGradient></Defs>
               <Rect width={136} height={136} rx={20} fill={`url(#t${m.id})`} />

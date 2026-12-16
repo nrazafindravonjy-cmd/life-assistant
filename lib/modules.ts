@@ -12,3 +12,10 @@ export const modules: ModuleDef[] = [
   { id: 'lists', name: 'Lists & Life', blurb: 'Shopping, recipes, vault, media, travel and more.' },
   { id: 'ai', name: 'Assistant', blurb: 'On-device AI that knows your life.' },
 ];
+
+/** Built modules have their own screen; the rest show the "coming soon" page. */
+const routes: Record<string, string> = { tasks: '/tasks', calendar: '/calendar', notes: '/notes', finance: '/money' };
+
+export function openModule(id: string, push: (href: never) => void) {
+  push((routes[id] ?? { pathname: '/module/[id]', params: { id } }) as never);
+}
