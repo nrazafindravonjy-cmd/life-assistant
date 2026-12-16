@@ -153,6 +153,34 @@ const migrations: string[] = [
     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
   );
   `,
+  `
+  CREATE TABLE metrics (
+    id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL, value REAL NOT NULL, value2 REAL, day TEXT NOT NULL, at INTEGER NOT NULL, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE INDEX metrics_kind_day ON metrics(kind, day);
+  CREATE TABLE sleep (
+    id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, bed INTEGER NOT NULL, wake INTEGER NOT NULL, quality INTEGER, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE meals (
+    id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, meal TEXT NOT NULL, name TEXT NOT NULL, kcal INTEGER, protein INTEGER, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE workouts (
+    id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, type TEXT NOT NULL, minutes INTEGER, distance REAL, kcal INTEGER, intensity INTEGER,
+    sets TEXT, note TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE meds (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, dose TEXT, times TEXT NOT NULL DEFAULT '[]', schedule TEXT NOT NULL DEFAULT '1111111',
+    stock INTEGER, notif_ids TEXT, active INTEGER NOT NULL DEFAULT 1, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE med_logs (
+    id TEXT PRIMARY KEY NOT NULL, med_id TEXT NOT NULL, day TEXT NOT NULL, slot TEXT NOT NULL, taken_at INTEGER NOT NULL,
+    UNIQUE(med_id, day, slot)
+  );
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
