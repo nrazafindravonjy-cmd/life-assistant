@@ -8,6 +8,7 @@ import { today } from '../lib/db';
 import { createGoal, goalProgress, Habit, isScheduled, listGoals, listHabits, logsBetween, scheduleLabel, setCount, stats } from '../lib/habits';
 import { fonts, useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -83,7 +84,7 @@ export default function Habits() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+        <Back />
         {tab === 'habits' && <Pressable onPress={() => router.push({ pathname: '/habit/[id]', params: { id: 'new' } })} style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: p.ink, justifyContent: 'center' }}><T v="semibold" color={p.bg}>+ Habit</T></Pressable>}
       </View>
       <T v="hero">Habits & Goals</T>

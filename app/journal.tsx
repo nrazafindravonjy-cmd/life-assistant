@@ -6,7 +6,10 @@ import { dayLabel, parseDay } from '../lib/dates';
 import { today } from '../lib/db';
 import { arr, createEntry, Entry, insights, listEntries, moodColors, moodLabels, purgeEmptyEntries } from '../lib/journal';
 import { fonts, useTheme } from '../lib/theme';
+import { Segmented } from '../ui/Segmented';
 import { Chip } from '../ui/Chip';
+import { Back } from '../ui/Back';
+import { Fab } from '../ui/Fab';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -137,18 +140,11 @@ export default function Journal() {
     );
   };
 
-  const hasToday = entries.some((e) => e.day === today());
   return (
-    <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+    <Screen tabs={false} overlay={<Fab label="New entry" onPress={() => write()} />}>
+      <Back />
       <T v="hero">Journal</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['entries', 'calendar', 'insights'] as const).map((t) => <Chip key={t} label={t[0].toUpperCase() + t.slice(1)} on={tab === t} onPress={() => setTab(t)} />)}
-      </View>
-      <Glass onPress={() => write()} style={{ padding: 18, gap: 4, backgroundColor: p.accent, borderColor: p.accent }}>
-        <T v="h2" color={p.onAccent}>{hasToday ? 'Add another entry' : 'How was today?'}</T>
-        <T color={p.onAccent} style={{ opacity: 0.85 }}>Mood, energy, gratitude and a guided prompt.</T>
-      </Glass>
+      <Segmented value={tab} onChange={setTab} options={[['entries', 'Entries'], ['calendar', 'Calendar'], ['insights', 'Insights']] as const} />
       {tab === 'entries' && (
         <>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>

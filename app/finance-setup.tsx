@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
@@ -8,6 +8,7 @@ import {
 import { useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
 import { Field, Input, Pick } from '../ui/Field';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -76,7 +77,7 @@ export default function FinanceSetup() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Money</T></Pressable>
+      <Back />
       <T v="hero">Accounts & budgets</T>
       <Glass style={{ padding: 16, gap: 2 }}>
         <T v="semibold" style={{ marginBottom: 6 }}>Accounts</T>

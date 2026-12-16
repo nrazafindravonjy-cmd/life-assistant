@@ -9,6 +9,7 @@ import { addCard, Card, deckCards, deleteCard, deleteDeck, gradeCard, sm2 } from
 import { useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Input } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -48,7 +49,7 @@ export default function DeckScreen() {
     const c = queue[0];
     return (
       <Screen tabs={false}>
-        <Pressable onPress={() => { setQueue(null); load(); }} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Stop</T></Pressable>
+        <Back onPress={() => { setQueue(null); load(); }} />
         {!c ? (
           <Glass style={{ padding: 24, gap: 8, alignItems: 'center' }}><T v="title">Session done</T><T soft>{reviewed} reviews. Come back tomorrow for the next ones.</T></Glass>
         ) : (
@@ -74,7 +75,7 @@ export default function DeckScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Flashcards</T></Pressable>
+        <Back />
         <Pressable onPress={() => Alert.alert('Delete deck?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteDeck(db, id); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>
       </View>
       <T v="hero">{name}</T>

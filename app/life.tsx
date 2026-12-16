@@ -1,11 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { collections, List, listDecks, listLists, listRows, nextBirthday, Row } from '../lib/life';
 import { addDays } from '../lib/dates';
 import { today } from '../lib/db';
 import { useTheme } from '../lib/theme';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -37,7 +38,7 @@ export default function Life() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+      <Back />
       <T v="hero">Lists & Life</T>
       {soon.length > 0 && <Glass style={{ padding: 16, gap: 4 }}>{soon.map((s) => <T key={s} v="medium" color={p.accent}>{s}</T>)}</Glass>}
       <View style={{ gap: 10 }}>

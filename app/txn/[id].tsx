@@ -7,6 +7,7 @@ import { Account, Category, deleteTx, getTx, listAccounts, listCategories, parse
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { DayField, Field, Input, Pick } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -55,7 +56,7 @@ export default function TxScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         {!isNew && <Pressable onPress={() => Alert.alert('Delete transaction?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteTx(db, id); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>

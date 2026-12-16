@@ -7,6 +7,7 @@ import { dayLabel, timeLabel } from '../../lib/dates';
 import { today } from '../../lib/db';
 import { deleteNote, getNote, Item, Note, noteColors, parseItems, setNoteReminder, uid, updateNote } from '../../lib/notes';
 import { fonts, useTheme } from '../../lib/theme';
+import { Back } from '../../ui/Back';
 import { Chip } from '../../ui/Chip';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
@@ -89,7 +90,7 @@ export default function NoteEditor() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center', flex: 1 }}><T v="semibold">← Notes</T></Pressable>
+        <Back /><View style={{ flex: 1 }} />
         <Chip label={note.pinned ? 'Pinned' : 'Pin'} on={!!note.pinned} onPress={() => set({ pinned: note.pinned ? 0 : 1 })} />
         <Chip label={note.archived ? 'Unarchive' : 'Archive'} onPress={async () => { await set({ archived: note.archived ? 0 : 1 }); router.back(); }} />
       </View>

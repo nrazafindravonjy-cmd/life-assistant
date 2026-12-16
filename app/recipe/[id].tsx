@@ -8,6 +8,7 @@ import { addItem, deleteRecipe, getRecipe, guessSection, Recipe, scaleLine, shop
 import { useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Field, Input } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -43,7 +44,7 @@ export default function RecipeScreen() {
 
   if (cook && steps.length) return (
     <Screen tabs={false}>
-      <Pressable onPress={() => setCook(false)} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Exit cooking mode</T></Pressable>
+      <Back onPress={() => setCook(false)} />
       <T v="label" soft>Step {step + 1} of {steps.length}</T>
       <T v="title" style={{ fontSize: 28, lineHeight: 38 }}>{steps[step]}</T>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -58,7 +59,7 @@ export default function RecipeScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Recipes</T></Pressable>
+        <Back />
         <View style={{ flexDirection: 'row', gap: 18 }}>
           <Pressable onPress={() => patch({ favorite: r.favorite ? 0 : 1 })} hitSlop={10} accessibilityLabel="Favourite"><T v="h2" color={p.accent}>{r.favorite ? '★' : '☆'}</T></Pressable>
           <Pressable onPress={() => setEditing(!editing)} hitSlop={10}><T v="semibold" color={p.accent}>{editing ? 'Done' : 'Edit'}</T></Pressable>

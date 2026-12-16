@@ -8,6 +8,7 @@ import { today } from '../../lib/db';
 import { deleteEvent, Event, eventColors, fmtTime, getEvent, reminderOptions, saveEvent } from '../../lib/events';
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -92,7 +93,7 @@ export default function EventEditor() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         <Pressable onPress={save} style={{ minHeight: 40, paddingHorizontal: 18, borderRadius: 20, backgroundColor: p.ink, justifyContent: 'center' }}><T v="semibold" color={p.bg}>Save</T></Pressable>
       </View>
       <TextInput value={title} onChangeText={setTitle} placeholder="Event title" placeholderTextColor={p.inkSoft} autoFocus={isNew} accessibilityLabel="Event title"

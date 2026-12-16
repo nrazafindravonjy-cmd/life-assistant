@@ -1,6 +1,6 @@
 import * as Speech from 'expo-speech';
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, TextInput, View } from 'react-native';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activeModelId, addMsg, ask, clearHistory, download, history, isDownloaded, Model, models, Msg, removeModel, runCommand, setActiveModel, stopAsking } from '../lib/assistant';
 import { fonts, useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { T } from '../ui/Text';
 import { Waves } from '../ui/Waves';
@@ -147,7 +148,7 @@ export default function Assistant() {
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: p.bg }}>
       <Waves />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+        <Back />
         <Pressable onPress={() => setSetup(!setup)} hitSlop={12}><T v="label" color={p.accent}>{ready[model.id] ? model.name : 'No model'} ▾</T></Pressable>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, gap: 12 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}>

@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { addDays, dayLabel } from '../lib/dates';
 import { today } from '../lib/db';
@@ -11,6 +11,7 @@ import { cancelReminder, scheduleReminder } from '../lib/notify';
 import { useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
 import { Input } from '../ui/Field';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -65,7 +66,7 @@ export default function Focus() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+      <Back />
       <T v="hero">Focus</T>
       <Glass style={{ padding: 20, alignItems: 'center', gap: 16 }}>
         <T v="label" soft>{phase === 'focus' ? 'FOCUS' : 'BREAK'}</T>

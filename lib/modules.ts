@@ -1,3 +1,5 @@
+import * as SecureStore from 'expo-secure-store';
+
 export type ModuleDef = { id: string; name: string; blurb: string };
 
 export const modules: ModuleDef[] = [
@@ -13,9 +15,24 @@ export const modules: ModuleDef[] = [
   { id: 'ai', name: 'Assistant', blurb: 'On-device AI that knows your life.' },
 ];
 
-/** Built modules have their own screen; the rest show the "coming soon" page. */
+/** Each module's screen. */
 const routes: Record<string, string> = { tasks: '/tasks', calendar: '/calendar', habits: '/habits', journal: '/journal', health: '/health', self: '/self', lists: '/life', ai: '/assistant', notes: '/notes', finance: '/money' };
 
+/** Recently opened modules come first in "Jump back in" (most used where the eye starts). */
+let recent: string[] = [];
+SecureStore.getItemAsync('la.recent').then((r) => { if (r) recent = JSON.parse(r); }).catch(() => {});
+export const byRecent = () => [...modules].sort((a, b) => (recent.indexOf(a.id) + 1 || 99) - (recent.indexOf(b.id) + 1 || 99));
+
+/** Modules grouped by purpose for the "Everything" tab. */
+export const groups: [string, string[]][] = [
+  ['Plan', ['tasks', 'calendar', 'habits']],
+  ['Capture', ['notes', 'journal', 'lists']],
+  ['Wellbeing', ['health', 'self']],
+  ['Money & help', ['finance', 'ai']],
+];
+
 export function openModule(id: string, push: (href: never) => void) {
+  recent = [id, ...recent.filter((x) => x !== id)].slice(0, 10);
+  SecureStore.setItemAsync('la.recent', JSON.stringify(recent)).catch(() => {});
   push((routes[id] ?? { pathname: '/module/[id]', params: { id } }) as never);
 }

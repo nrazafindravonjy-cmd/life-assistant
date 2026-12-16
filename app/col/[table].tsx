@@ -1,11 +1,13 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Image, Pressable, TextInput, View } from 'react-native';
+import { Image, TextInput, View } from 'react-native';
 import { bioAvailable, bioUnlock, checkPin } from '../../lib/security';
 import { collections, createDeck, createList, createRecipe, List, listDecks, listLists, listRecipes, listRows, Recipe, Row } from '../../lib/life';
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
+import { Back } from '../../ui/Back';
+import { Fab } from '../../ui/Fab';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -69,7 +71,6 @@ export default function CollectionScreen() {
   else if (table === 'recipes') body = (
     <>
       {search}
-      <Chip label="+ New recipe" on onPress={async () => router.push({ pathname: '/recipe/[id]', params: { id: await createRecipe(db) } })} />
       {recipes.map((r) => (
         <Glass key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={{ padding: 12, flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           {r.photo ? <Image source={{ uri: r.photo }} style={{ width: 56, height: 56, borderRadius: 14 }} /> : <View style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: p.line }} />}
@@ -107,7 +108,6 @@ export default function CollectionScreen() {
             {opts.map((o) => <Chip key={o} label={o} on={filter === o} onPress={() => setFilter(o)} />)}
           </View>
         )}
-        <Chip label={`+ New ${c.single}`} on onPress={() => router.push({ pathname: '/rec/[table]/[id]', params: { table, id: 'new' } })} />
         {shown.map((r) => (
           <Glass key={r.id} onPress={() => router.push({ pathname: '/rec/[table]/[id]', params: { table, id: r.id } })} style={{ padding: 16, gap: 2 }}>
             <T v="h2">{c.title(r)}</T>{c.subtitle(r) ? <T v="label" soft>{c.subtitle(r)}</T> : null}
@@ -118,9 +118,11 @@ export default function CollectionScreen() {
     );
   }
 
+  const fab = table === 'recipes' ? <Fab label="New recipe" onPress={async () => router.push({ pathname: '/recipe/[id]', params: { id: await createRecipe(db) } })} />
+    : c && unlocked ? <Fab label={`New ${c.single}`} onPress={() => router.push({ pathname: '/rec/[table]/[id]', params: { table, id: 'new' } })} /> : undefined;
   return (
-    <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Lists & Life</T></Pressable>
+    <Screen tabs={false} overlay={fab}>
+      <Back />
       <T v="hero">{title}</T>
       {body}
     </Screen>

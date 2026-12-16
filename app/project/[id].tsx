@@ -6,6 +6,7 @@ import { dayLabel } from '../../lib/dates';
 import { deleteProject, listProjects, Project, projectColors, projectTasks, setStatus, Status, Task, toggleDone, updateProject } from '../../lib/tasks';
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { Screen } from '../../ui/Screen';
@@ -52,7 +53,7 @@ export default function ProjectScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+        <Back />
         <Pressable onPress={remove} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold" color="#B4432E">Delete</T></Pressable>
       </View>
       <TextInput value={name} onChangeText={setName} onEndEditing={() => name.trim() && updateProject(db, project.id, name.trim(), project.color ?? projectColors[0])}

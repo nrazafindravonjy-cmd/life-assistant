@@ -11,6 +11,7 @@ import {
 import { createTask, Task, toggleDone } from '../../lib/tasks';
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { TaskRow } from '../../ui/TaskRow';
@@ -53,7 +54,7 @@ export default function GoalScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Goals</T></Pressable>
+        <Back />
         <Pressable onPress={() => Alert.alert('Delete goal?', 'Milestones are deleted; linked tasks and habits are kept.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteGoal(db, id); router.back(); } }])}
           hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold" color="#B4432E">Delete</T></Pressable>
       </View>

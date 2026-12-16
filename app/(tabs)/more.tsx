@@ -1,32 +1,48 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { modules, openModule } from '../../lib/modules';
-import { tiles } from '../../lib/theme';
+import { groups, modules, openModule } from '../../lib/modules';
+import { tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
 export default function More() {
+  const { p } = useTheme();
   return (
     <Screen>
-      <T v="hero">Everything</T>
-      {modules.map((m) => (
-        <Glass key={m.id} onPress={() => openModule(m.id, router.push)} style={{ padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Svg width={48} height={48}>
-            <Defs><LinearGradient id={m.id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={tiles[m.id][0]} /><Stop offset="1" stopColor={tiles[m.id][1]} /></LinearGradient></Defs>
-            <Rect width={48} height={48} rx={14} fill={`url(#${m.id})`} />
-          </Svg>
-          <View style={{ flex: 1 }}>
-            <T v="semibold">{m.name}</T>
-            <T v="label" soft>{m.blurb}</T>
-          </View>
-        </Glass>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <T v="hero">Everything</T>
+        <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button"
+          style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: p.glass, borderWidth: 1, borderColor: p.glassBorder }}>
+          <T v="semibold">Settings</T>
+        </Pressable>
+      </View>
+      {groups.map(([title, ids]) => (
+        <View key={title} style={{ gap: 10 }}>
+          <T v="label" soft>{title.toUpperCase()}</T>
+          <Glass style={{ padding: 6 }}>
+            {ids.map((id, i) => {
+              const m = modules.find((x) => x.id === id)!;
+              return (
+                <Pressable key={id} onPress={() => openModule(id, router.push)} accessibilityRole="button"
+                  style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 10, borderRadius: 18, backgroundColor: pressed ? p.line : 'transparent',
+                    borderTopWidth: i ? 1 : 0, borderColor: p.line })}>
+                  <Svg width={40} height={40}>
+                    <Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={tiles[id][0]} /><Stop offset="1" stopColor={tiles[id][1]} /></LinearGradient></Defs>
+                    <Rect width={40} height={40} rx={12} fill={`url(#${id})`} />
+                  </Svg>
+                  <View style={{ flex: 1 }}>
+                    <T v="semibold">{m.name}</T>
+                    <T v="label" soft numberOfLines={1}>{m.blurb}</T>
+                  </View>
+                  <T soft>›</T>
+                </Pressable>
+              );
+            })}
+          </Glass>
+        </View>
       ))}
-      <Glass onPress={() => router.push('/settings')} style={{ padding: 18 }}>
-        <T v="semibold">Settings</T>
-        <T v="label" soft>Theme, fingerprint, privacy</T>
-      </Glass>
     </Screen>
   );
 }

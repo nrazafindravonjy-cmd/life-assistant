@@ -6,7 +6,9 @@ import Svg, { Circle, Line, Polygon, Text as SvgText } from 'react-native-svg';
 import { dayLabel } from '../lib/dates';
 import { bandOf, listReviews, openReview, Result, results, Review, reviewKinds, saveResult, tests, wheelAreas } from '../lib/self';
 import { fonts, useTheme } from '../lib/theme';
+import { Segmented } from '../ui/Segmented';
 import { Chip } from '../ui/Chip';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -120,11 +122,9 @@ export default function Self() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+      <Back />
       <T v="hero">Self</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['tests', 'wheel', 'reviews'] as const).map((t) => <Chip key={t} label={t === 'wheel' ? 'Wheel of life' : t[0].toUpperCase() + t.slice(1)} on={tab === t} onPress={() => setTab(t)} />)}
-      </View>
+      <Segmented value={tab} onChange={setTab} options={[['tests', 'Tests'], ['wheel', 'Wheel'], ['reviews', 'Reviews']] as const} />
       {tab === 'tests' && testsTab}
       {tab === 'wheel' && renderWheel()}
       {tab === 'reviews' && reviewsTab}

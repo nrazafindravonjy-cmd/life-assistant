@@ -8,6 +8,7 @@ import { addDebtPayment, ar, Debt, debtPayments, deleteDebt, deleteDebtPayment, 
 import { useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { DayField, Field, Input, Pick } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -42,7 +43,7 @@ export default function DebtScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         {orig && <Pressable onPress={() => Alert.alert('Delete this record?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteDebt(db, orig); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>}
       </View>
       <T v="hero">{isNew ? 'New debt or loan' : d.direction === 'owe' ? `You owe ${d.person}` : `${d.person} owes you`}</T>

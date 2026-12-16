@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { dayLabel } from '../../lib/dates';
 import { bandOf, deleteResult, getTest, Result, results, saveResult } from '../../lib/self';
 import { useTheme } from '../../lib/theme';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -65,7 +66,7 @@ export default function TestScreen() {
     const it = t.items[step];
     return (
       <Screen tabs={false}>
-        <Pressable onPress={() => (step ? setStep(step - 1) : setStep(-1))} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← {step ? 'Previous' : 'Cancel'}</T></Pressable>
+        <Back onPress={() => (step ? setStep(step - 1) : setStep(-1))} />
         <View style={{ height: 6, borderRadius: 3, backgroundColor: p.line }}><View style={{ width: `${(step / t.items.length) * 100}%`, height: 6, borderRadius: 3, backgroundColor: p.accent }} /></View>
         <T v="label" soft>{step + 1} of {t.items.length} · {t.intro}</T>
         <T v="title">{it.text}</T>
@@ -82,7 +83,7 @@ export default function TestScreen() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Self</T></Pressable>
+      <Back />
       <T v="hero">{t.name}</T>
       {done ? (
         <>

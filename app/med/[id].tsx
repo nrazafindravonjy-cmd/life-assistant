@@ -8,6 +8,7 @@ import { deleteMed, getMed, medTimes, saveMed } from '../../lib/health';
 import { useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Field, Input } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -41,7 +42,7 @@ export default function MedScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         {!isNew && <Pressable onPress={() => Alert.alert('Delete medication?', 'Its reminders stop.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteMed(db, id); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>}
       </View>
       <T v="hero">{isNew ? 'New medication' : m.name}</T>

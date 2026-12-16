@@ -9,6 +9,7 @@ import { dayStart, fmtTime, Occurrence, occurrences, refreshReminders, saveEvent
 import { Task, toggleDone } from '../lib/tasks';
 import { useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { TaskRow } from '../ui/TaskRow';
@@ -201,7 +202,7 @@ export default function Calendar() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+        <Back />
         <Pressable onPress={() => newEvent()} style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: p.ink, justifyContent: 'center' }}><T v="semibold" color={p.bg}>+ Event</T></Pressable>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

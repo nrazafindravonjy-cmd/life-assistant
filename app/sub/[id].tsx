@@ -7,6 +7,7 @@ import { today } from '../../lib/db';
 import { Account, ar, Category, deleteSub, getSub, listAccounts, listCategories, parseAmount, paySub, saveSub, Sub } from '../../lib/finance';
 import { useTheme } from '../../lib/theme';
 import { DayField, Field, Input, Pick } from '../../ui/Field';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -48,7 +49,7 @@ export default function SubScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         {orig && <Pressable onPress={() => Alert.alert('Delete subscription?', 'Past payments stay in your transactions.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteSub(db, orig); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>}
       </View>
       <T v="hero">{isNew ? 'New subscription' : s.name}</T>

@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,17 +14,16 @@ import { maybeAutoBackup } from '../../lib/backup';
 import { syncAll } from '../../lib/sync';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
-import { modules, openModule } from '../../lib/modules';
+import { byRecent, openModule } from '../../lib/modules';
 import { fonts, tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
 type Stats = { habitsDone: number; habitsTotal: number; spent: number; mood: number | null };
-const moods = ['', 'Awful', 'Low', 'Okay', 'Good', 'Great'];
 let backgroundDone = false;
 
-const greeting = (h: number) => (h < 5 ? 'Good night,' : h < 12 ? 'Good morning,' : h < 18 ? 'Good afternoon,' : 'Good evening,');
+const greeting = (h: number) => (h < 5 ? 'Good night.' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.');
 
 function Ring({ pct }: { pct: number }) {
   const { p } = useTheme();
@@ -71,7 +71,11 @@ export default function Today() {
     syncAll(db).then((r) => { if (r.some((x) => x.ok)) load(); }).catch(() => {});
   }, [db, load]);
 
-  const toggle = async (t: Task) => { await toggleDone(db, t); load(); };
+  const toggle = async (t: Task) => {
+    await toggleDone(db, t);
+    if (!t.done && tasks.length === 1) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    load();
+  };
 
   const open = tasks.length;
   const pct = open + doneToday ? Math.round((doneToday / (open + doneToday)) * 100) : 0;
@@ -90,66 +94,60 @@ export default function Today() {
         </Pressable>
       </View>
 
-      <T v="hero">{greeting(now.getHours())}{'\n'}take it slow.</T>
+      <T v="hero">{greeting(now.getHours())}</T>
 
-      <Glass style={{ padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Glass style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Ring pct={pct} />
-        <View style={{ flex: 1 }}>
-          <T v="semibold">Your day at a glance</T>
-          <T v="label" soft>{open} tasks left · {events.length} events · {stats.habitsDone} of {stats.habitsTotal} habits</T>
-        </View>
-      </Glass>
-
-      <Glass onPress={() => router.push('/calendar')} style={{ paddingHorizontal: 18, paddingVertical: 14, gap: 6 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <T v="h2">Schedule</T>
-          <T v="label" soft>Open calendar ›</T>
-        </View>
-        {events.length === 0 && <T soft>No events today.</T>}
-        {events.slice(0, 4).map((e) => (
-          <View key={`${e.id}${e.start}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
-            <View style={{ width: 4, height: 30, borderRadius: 2, backgroundColor: e.color ?? p.accent }} />
-            <T v="label" soft style={{ width: 44 }}>{e.all_day ? 'All day' : fmtTime(e.start)}</T>
-            <T v="medium" style={{ flex: 1 }} numberOfLines={1}>{e.title}</T>
-          </View>
-        ))}
-      </Glass>
-
-      <Glass style={{ paddingHorizontal: 18, paddingTop: 18, paddingBottom: 8 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
-          <T v="h2">Today</T>
-          <T v="label" soft>{open} open</T>
-        </View>
-        <QuickAdd defaults={{ due_date: day }} onAdded={load} placeholder="Add something…" />
-        {tasks.length === 0 && <T soft style={{ paddingVertical: 12 }}>Nothing planned. Enjoy the calm.</T>}
-        {tasks.map((t, i) => <TaskRow key={t.id} task={t} onToggle={toggle} last={i === tasks.length - 1} />)}
-      </Glass>
-
-      <View style={{ flexDirection: 'row', gap: 10 }}>
         {[
-          ['Habits', `${stats.habitsDone}/${stats.habitsTotal}`],
-          ['Spent', shortAr(stats.spent)],
-          ['Mood', stats.mood ? moods[stats.mood] : '–'],
-        ].map(([label, value]) => (
-          <Glass key={label} style={{ flex: 1, padding: 14 }}>
+          ['Tasks left', String(open), '/tasks'],
+          ['Habits', `${stats.habitsDone}/${stats.habitsTotal}`, '/habits'],
+          ['Spent', shortAr(stats.spent), '/money'],
+        ].map(([label, value, href]) => (
+          <Pressable key={label} onPress={() => router.push(href as never)} style={{ flex: 1 }} accessibilityLabel={`${label} ${value}`}>
+            <T v="h2" numberOfLines={1} adjustsFontSizeToFit>{value}</T>
             <T v="label" soft>{label}</T>
-            <T v="number" numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 6 }}>{value}</T>
-          </Glass>
+          </Pressable>
         ))}
-      </View>
+      </Glass>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6 }}>
-        <T v="h2">Jump back in</T>
-        <Pressable onPress={() => router.push('/more')} hitSlop={12}><T v="label" soft>See all</T></Pressable>
-      </View>
+      {events.length > 0 && (
+        <Glass onPress={() => router.push('/calendar')} style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 4 }}>
+          {events.slice(0, 3).map((e) => (
+            <View key={`${e.id}${e.start}`} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 4 }}>
+              <View style={{ width: 3, height: 22, borderRadius: 2, backgroundColor: e.color ?? p.accent }} />
+              <T v="label" soft style={{ width: 48 }}>{e.all_day ? 'All day' : fmtTime(e.start)}</T>
+              <T v="medium" style={{ flex: 1 }} numberOfLines={1}>{e.title}</T>
+            </View>
+          ))}
+          {events.length > 3 && <T v="label" soft>+ {events.length - 3} more</T>}
+        </Glass>
+      )}
+
+      <Glass style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>
+        <QuickAdd defaults={{ due_date: day }} onAdded={load} placeholder="Add to today…" />
+        {open === 0 && (
+          <View style={{ paddingVertical: 18, alignItems: 'center', gap: 4 }}>
+            <T v="h2">{doneToday ? 'Day complete' : 'A clear day'}</T>
+            <T v="label" soft>{doneToday ? `${doneToday} done. Well played.` : 'Nothing planned. Enjoy the calm.'}</T>
+          </View>
+        )}
+        {tasks.slice(0, 5).map((t, i, a) => <TaskRow key={t.id} task={t} onToggle={toggle} last={i === a.length - 1 && open <= 5} />)}
+        {open > 5 && (
+          <Pressable onPress={() => router.push('/tasks')} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <T v="label" color={p.accent}>Show {open - 5} more</T>
+          </Pressable>
+        )}
+      </Glass>
+
+      <T v="h2" style={{ marginTop: 4 }}>Jump back in</T>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-        {modules.map((m) => (
-          <Pressable key={m.id} onPress={() => openModule(m.id, router.push)} style={{ width: 136 }}>
-            <Svg width={136} height={136}>
+        {byRecent().slice(0, 6).map((m) => (
+          <Pressable key={m.id} onPress={() => openModule(m.id, router.push)} style={{ width: 112 }}>
+            <Svg width={112} height={112}>
               <Defs><LinearGradient id={`t${m.id}`} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={tiles[m.id][0]} /><Stop offset="1" stopColor={tiles[m.id][1]} /></LinearGradient></Defs>
-              <Rect width={136} height={136} rx={20} fill={`url(#t${m.id})`} />
+              <Rect width={112} height={112} rx={22} fill={`url(#t${m.id})`} />
             </Svg>
-            <T v="semibold" style={{ marginTop: 8 }}>{m.name}</T>
+            <T v="medium" style={{ marginTop: 8 }} numberOfLines={1}>{m.name}</T>
           </Pressable>
         ))}
       </ScrollView>

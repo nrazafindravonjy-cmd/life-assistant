@@ -12,6 +12,7 @@ import { addAssetLog, assetLogs, collections, deleteAssetLog, deleteRow, FieldSp
 import { useTheme } from '../../../lib/theme';
 import { Chip } from '../../../ui/Chip';
 import { DayField, Field, Input, Pick } from '../../../ui/Field';
+import { Back } from '../../../ui/Back';
 import { Glass } from '../../../ui/Glass';
 import { Screen } from '../../../ui/Screen';
 import { T } from '../../../ui/Text';
@@ -90,7 +91,7 @@ export default function RecordScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">Cancel</T></Pressable>
+        <Back />
         {!isNew && <Pressable onPress={() => Alert.alert(`Delete this ${c.single}?`, '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteRow(db, c, r as Row); router.back(); } }])} hitSlop={12}><T v="semibold" color="#B4432E">Delete</T></Pressable>}
       </View>
       <T v="hero">{isNew ? `New ${c.single}` : c.title(r as Row)}</T>

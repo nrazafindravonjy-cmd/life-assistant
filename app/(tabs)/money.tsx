@@ -9,13 +9,15 @@ import {
   monthlyCost, monthSummary, perMonth, runAutopay, Saving, shiftMonth, shortAr, Sub, trend, Tx,
 } from '../../lib/finance';
 import { fonts, useTheme } from '../../lib/theme';
+import { Segmented } from '../../ui/Segmented';
 import { Chip } from '../../ui/Chip';
+import { Fab } from '../../ui/Fab';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
 type Sum = Awaited<ReturnType<typeof monthSummary>>;
-type Tab = 'overview' | 'activity' | 'budgets' | 'plans' | 'reports';
+type Tab = 'overview' | 'activity' | 'plans' | 'reports';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const RED = '#B4432E', GREEN = '#4F7A63';
 
@@ -132,11 +134,6 @@ export default function Money() {
           <Glass key={k as string} style={{ flex: 1, padding: 14, gap: 2 }}><T v="label" soft>{k as string}</T><T v="semibold" color={c as string}>{shortAr(v as number)}</T></Glass>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Glass onPress={() => newTx('expense')} style={{ flex: 1, padding: 14, alignItems: 'center', backgroundColor: p.accent, borderColor: p.accent }}><T v="semibold" color={p.onAccent}>− Expense</T></Glass>
-        <Glass onPress={() => newTx('income')} style={{ flex: 1, padding: 14, alignItems: 'center' }}><T v="semibold">+ Income</T></Glass>
-        <Glass onPress={() => newTx('transfer')} style={{ flex: 1, padding: 14, alignItems: 'center' }}><T v="semibold">⇄ Move</T></Glass>
-      </View>
       <Glass style={{ padding: 16, gap: 10 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <T v="semibold">Accounts</T>
@@ -150,7 +147,7 @@ export default function Money() {
           </Pressable>
         ))}
       </Glass>
-      {budgetBars(4)}
+      {budgetBars()}
       {upcoming.length > 0 && (
         <Glass style={{ padding: 16, gap: 8 }}>
           <T v="semibold">Renewing soon</T>
@@ -294,15 +291,12 @@ export default function Money() {
   };
 
   return (
-    <Screen>
+    <Screen overlay={<Fab tabs label="Add a transaction" onPress={() => newTx('expense')} />}>
       <T v="hero">Money</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {(['overview', 'activity', 'budgets', 'plans', 'reports'] as const).map((t) => <Chip key={t} label={t[0].toUpperCase() + t.slice(1)} on={tab === t} onPress={() => setTab(t)} />)}
-      </View>
+      <Segmented value={tab} onChange={setTab} options={[['overview', 'Overview'], ['activity', 'Activity'], ['plans', 'Plans'], ['reports', 'Reports']] as const} />
       {tab !== 'plans' && monthNav}
       {tab === 'overview' && overview}
       {tab === 'activity' && activity}
-      {tab === 'budgets' && budgetBars()}
       {tab === 'plans' && plans}
       {tab === 'reports' && reports()}
     </Screen>

@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Switch, View } from 'react-native';
@@ -11,6 +11,7 @@ import { address, currentCode, deviceName, forget, isRunning, pair, Peer, peers,
 import { ThemeMode, useTheme } from '../lib/theme';
 import { Chip } from '../ui/Chip';
 import { Field, Input } from '../ui/Field';
+import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -138,7 +139,7 @@ export default function Settings() {
 
   return (
     <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+      <Back />
       <T v="hero">Settings</T>
       <Glass style={{ padding: 18, gap: 12 }}>
         <T v="semibold">Theme</T>

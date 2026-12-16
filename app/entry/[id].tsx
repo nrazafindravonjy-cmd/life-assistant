@@ -11,6 +11,7 @@ import {
 } from '../../lib/journal';
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
+import { Back } from '../../ui/Back';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -76,7 +77,7 @@ export default function EntryScreen() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Journal</T></Pressable>
+        <Back />
         <View style={{ flexDirection: 'row', gap: 18 }}>
           <Pressable onPress={() => patch({ favorite: e.favorite ? 0 : 1 })} hitSlop={12} accessibilityLabel="Favourite"><T v="h2" color={p.accent}>{e.favorite ? '★' : '☆'}</T></Pressable>
           <Pressable onPress={() => Alert.alert('Delete entry?', 'This entry and its photos are removed.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { await deleteEntry(db, e); router.back(); } }])}

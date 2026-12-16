@@ -12,8 +12,11 @@ import {
   Meal, meals, mealsOn, Med, medLogs, medTimes, Metric, metricHistory, metricKinds, records, setSetting, Sleep, sleepHistory, toggleDose, undoWater, waterOn, Workout,
 } from '../lib/health';
 import { useTheme } from '../lib/theme';
+import { Segmented } from '../ui/Segmented';
 import { Chip } from '../ui/Chip';
 import { Field, Input, Pick } from '../ui/Field';
+import { Back } from '../ui/Back';
+import { Fab } from '../ui/Fab';
 import { Glass } from '../ui/Glass';
 import { Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
@@ -271,9 +274,6 @@ export default function Health() {
   const prs = records(works);
   const workoutsTab = (
     <>
-      <Glass onPress={() => router.push({ pathname: '/workout/[id]', params: { id: 'new' } })} style={{ padding: 16, backgroundColor: p.accent, borderColor: p.accent }}>
-        <T v="semibold" color={p.onAccent}>+ Log a workout</T>
-      </Glass>
       {works.map((w) => (
         <Glass key={w.id} onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })} style={{ padding: 16, gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T v="semibold">{w.type}</T><T v="label" soft>{dayLabel(w.day)}</T></View>
@@ -302,17 +302,15 @@ export default function Health() {
           </Glass>
         );
       })}
-      <Glass onPress={() => router.push({ pathname: '/med/[id]', params: { id: 'new' } })} style={{ padding: 16 }}><T v="semibold" color={p.accent}>+ Add medication or supplement</T></Glass>
     </>
   );
 
   return (
-    <Screen tabs={false}>
-      <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">← Back</T></Pressable>
+    <Screen tabs={false} overlay={tab === 'workouts' ? <Fab label="Log a workout" onPress={() => router.push({ pathname: '/workout/[id]', params: { id: 'new' } })} />
+      : tab === 'meds' ? <Fab label="Add medication" onPress={() => router.push({ pathname: '/med/[id]', params: { id: 'new' } })} /> : undefined}>
+      <Back />
       <T v="hero">Health</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {(['today', 'body', 'sleep', 'food', 'workouts', 'meds'] as const).map((t) => <Chip key={t} label={t[0].toUpperCase() + t.slice(1)} on={tab === t} onPress={() => setTab(t)} />)}
-      </View>
+      <Segmented value={tab} onChange={setTab} options={[['today', 'Today'], ['body', 'Body'], ['sleep', 'Sleep'], ['food', 'Food'], ['workouts', 'Move'], ['meds', 'Meds']] as const} />
       {tab === 'today' && todayTab}
       {tab === 'body' && body}
       {tab === 'sleep' && sleepTab}
