@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Life Assistant</title>
+<style>
+:root{--bg:#EEF2F5;--ink:#141414;--soft:#55575E;--acc:#2F5D7C;--glass:rgba(255,255,255,.62);--bd:rgba(255,255,255,.85);--line:rgba(20,20,20,.08);--red:#B4432E;--green:#4F7A63}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F4F7FA,#DCE6EE 60%,#BFD2E0);min-height:100vh}
+.wrap{display:flex;min-height:100vh}nav{width:220px;padding:28px 16px;display:flex;flex-direction:column;gap:4px}
+nav h1{font-size:18px;font-weight:800;margin:0 8px 18px}nav button{all:unset;cursor:pointer;padding:10px 14px;border-radius:14px;font-weight:600}
+nav button.on{background:var(--ink);color:#fff}nav button:hover:not(.on){background:var(--glass)}
+main{flex:1;padding:28px 32px;max-width:1100px}h2{font-size:34px;font-weight:900;letter-spacing:-.02em;margin:0 0 18px}
+.card{background:var(--glass);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:14px;backdrop-filter:blur(14px)}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.grow{flex:1}.soft{color:var(--soft);font-size:13px}input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:#fff8;border-radius:12px;padding:9px 12px}
+textarea{width:100%;min-height:200px;resize:vertical}.btn{cursor:pointer;border:0;border-radius:14px;padding:10px 16px;font-weight:700;background:var(--acc);color:#fff}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid var(--bd)}.chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--soft);cursor:pointer;flex:none}
+.chk.on{background:var(--acc);border-color:var(--acc)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.stat{font-size:26px;font-weight:800}.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pair{max-width:380px;margin:12vh auto;text-align:center}.pair input{font-size:28px;letter-spacing:10px;text-align:center;width:100%;margin:16px 0}
+a{color:var(--acc)}.err{color:var(--red)}
+</style></head><body><div id="app"></div>
+<script>
+const $=(s)=>document.querySelector(s), esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let token=localStorage.getItem('la.token'), view='today';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ar=(n)=>Math.round(n||0).toLocaleString('fr-FR').replace(/ | /g,' ')+' Ar';
+async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Token':token||''},body:body?JSON.stringify(body):undefined});
+ if(r.status===401){localStorage.removeItem('la.token');token=null;render();throw new Error('Not paired')}const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+const rows=(t)=>api('/api/rows?table='+t), save=(table,row)=>api('/api/save',{table,row}), del=(table,id)=>save(table,{id,deleted_at:Date.now()});
+function pairView(){$('#app').innerHTML=`<div class="pair card"><h2>Connect</h2><p class="soft">On your phone open Settings → PC access and type the 6-digit code shown there.</p>
+<input id="code" maxlength="6" inputmode="numeric" autofocus><button class="btn" id="go">Connect</button><p id="msg" class="err"></p></div>`;
+ $('#go').onclick=async()=>{try{const r=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value})});const j=await r.json();
+ if(!r.ok)throw new Error(j.error);token=j.token;localStorage.setItem('la.token',token);render()}catch(e){$('#msg').textContent=e.message}}}
+const views={today:'Today',tasks:'Tasks',notes:'Notes',journal:'Journal',money:'Money',habits:'Habits',data:'All data'};
+function shell(){$('#app').innerHTML=`<div class="wrap"><nav><h1>The Life Assistant</h1>${Object.entries(views).map(([k,v])=>`<button data-v="${k}" class="${k===view?'on':''}">${v}</button>`).join('')}
+<div style="flex:1"></div><button id="out" class="soft">Disconnect</button></nav><main id="main"></main></div>`;
+ document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});$('#out').onclick=()=>{localStorage.removeItem('la.token');token=null;render()}}
+async function render(){if(!token)return pairView();shell();const m=$('#main');m.innerHTML='<p class="soft">Loading…</p>';try{await V[view](m)}catch(e){m.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+const V={
+ async today(m){const [t,tx,j,h,l]=await Promise.all([rows('tasks'),rows('transactions'),rows('journal'),rows('habits'),rows('habit_logs')]);const d=today();
+  const due=t.filter(x=>!x.done&&x.due_date&&x.due_date<=d&&!x.parent_id),spent=tx.filter(x=>x.day===d&&x.kind==='expense').reduce((a,x)=>a+x.amount,0),
+  month=tx.filter(x=>x.day.startsWith(d.slice(0,7))&&x.kind==='expense').reduce((a,x)=>a+x.amount,0),mood=j.find(x=>x.day===d&&x.mood);
+  m.innerHTML=`<h2>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2><div class="grid">
+  <div class="card"><div class="soft">Due today</div><div class="stat">${due.length}</div></div><div class="card"><div class="soft">Spent today</div><div class="stat">${ar(spent)}</div></div>
+  <div class="card"><div class="soft">This month</div><div class="stat">${ar(month)}</div></div><div class="card"><div class="soft">Mood</div><div class="stat">${mood?['','Awful','Low','Okay','Good','Great'][mood.mood]:'–'}</div></div></div>
+  <div class="card">${due.map(x=>`<div class="row"><span class="chk" data-id="${x.id}"></span><span class="grow">${esc(x.title)}</span><span class="soft">${x.due_date<d?'overdue':''}</span></div>`).join('')||'<p class="soft">Nothing due.</p>'}</div>`;
+  m.querySelectorAll('.chk').forEach(c=>c.onclick=async()=>{await save('tasks',{id:c.dataset.id,done:1,completed_at:Date.now(),status:'done'});render()})},
+ async tasks(m){const t=(await rows('tasks')).filter(x=>!x.parent_id).sort((a,b)=>(a.done-b.done)||String(a.due_date||'9').localeCompare(String(b.due_date||'9')));
+  m.innerHTML=`<h2>Tasks</h2><div class="card flex"><input id="nt" class="grow" placeholder="New task"><input id="nd" type="date"><select id="np"><option value="0">No priority</option><option value="3">High</option><option value="2">Medium</option><option value="1">Low</option></select><button class="btn" id="add">Add</button></div>
+  <div class="card">${t.map(x=>`<div class="row"><span class="chk ${x.done?'on':''}" data-id="${x.id}" data-done="${x.done}"></span><input class="grow" style="border:0;background:none" value="${esc(x.title)}" data-edit="${x.id}">
+  <span class="soft">${esc(x.due_date||'')}</span><a href="#" data-del="${x.id}">delete</a></div>`).join('')||'<p class="soft">No tasks.</p>'}</div>`;
+  $('#add').onclick=async()=>{if(!$('#nt').value.trim())return;await save('tasks',{title:$('#nt').value.trim(),due_date:$('#nd').value||null,priority:+$('#np').value,status:'todo',sort:Date.now()});render()};
+  m.querySelectorAll('[data-done]').forEach(c=>c.onclick=async()=>{const on=c.dataset.done==='1';await save('tasks',{id:c.dataset.id,done:on?0:1,status:on?'todo':'done',completed_at:on?null:Date.now()});render()});
+  m.querySelectorAll('[data-edit]').forEach(i=>i.onchange=()=>save('tasks',{id:i.dataset.edit,title:i.value}));
+  m.querySelectorAll('[data-del]').forEach(a=>a.onclick=async(e)=>{e.preventDefault();await del('tasks',a.dataset.del);render()})},
+ async notes(m){const n=(await rows('notes')).filter(x=>!x.archived);let cur=null;
+  m.innerHTML=`<h2>Notes</h2><div style="display:grid;grid-template-columns:280px 1fr;gap:14px"><div class="card"><button class="btn" id="nn" style="width:100%;margin-bottom:8px">+ New note</button>
+  ${n.map(x=>`<div class="row" style="cursor:pointer" data-id="${x.id}"><div class="grow"><b>${esc(x.title||'Untitled')}</b><div class="soft">${esc((x.body||'').slice(0,60))}</div></div></div>`).join('')}</div>
+  <div class="card" id="ed"><p class="soft">Pick a note.</p></div></div>`;
+  const open=(x)=>{cur=x;$('#ed').innerHTML=`<input id="tt" style="width:100%;font-size:20px;font-weight:800;margin-bottom:10px" value="${esc(x.title)}" placeholder="Title"><textarea id="bd">${esc(x.body)}</textarea>
+   <div class="flex" style="margin-top:10px"><button class="btn" id="sv">Save</button><span id="st" class="soft"></span><div class="grow"></div><a href="#" id="dl">delete</a></div>`;
+   $('#sv').onclick=async()=>{await save('notes',{id:cur.id,title:$('#tt').value,body:$('#bd').value});$('#st').textContent='Saved'};$('#dl').onclick=async(e)=>{e.preventDefault();await del('notes',cur.id);render()}};
+  m.querySelectorAll('[data-id]').forEach(r=>r.onclick=()=>open(n.find(x=>x.id===r.dataset.id)));
+  $('#nn').onclick=async()=>{const x=await save('notes',{title:'',body:'',labels:'',pinned:0,archived:0});n.unshift(x);open(x)}},
+ async journal(m){const j=(await rows('journal')).sort((a,b)=>b.day.localeCompare(a.day));
+  m.innerHTML=`<h2>Journal</h2><div class="card"><div class="flex"><input id="jd" type="date" value="${today()}"><select id="jm"><option value="">Mood</option>${[1,2,3,4,5].map(i=>`<option value="${i}">${['','Awful','Low','Okay','Good','Great'][i]}</option>`).join('')}</select><input id="jt" class="grow" placeholder="Title"></div>
+  <textarea id="jb" style="margin-top:10px;min-height:140px" placeholder="Write freely…"></textarea><button class="btn" id="js" style="margin-top:10px">Save entry</button></div>
+  ${j.map(x=>`<div class="card"><div class="soft">${esc(x.day)}${x.mood?' · '+['','Awful','Low','Okay','Good','Great'][x.mood]:''}</div>${x.title?`<b>${esc(x.title)}</b>`:''}<p style="white-space:pre-wrap;margin:6px 0 0">${esc(x.body||'')}</p></div>`).join('')}`;
+  $('#js').onclick=async()=>{await save('journal',{day:$('#jd').value,mood:$('#jm').value?+$('#jm').value:null,title:$('#jt').value||null,body:$('#jb').value,favorite:0});render()}},
+ async money(m){const [tx,cats,acc]=await Promise.all([rows('transactions'),rows('categories'),rows('accounts')]);const ym=today().slice(0,7),mo=tx.filter(x=>x.day.startsWith(ym)).sort((a,b)=>b.day.localeCompare(a.day));
+  const inc=mo.filter(x=>x.kind==='income').reduce((a,x)=>a+x.amount,0),exp=mo.filter(x=>x.kind==='expense').reduce((a,x)=>a+x.amount,0),cn=(id)=>cats.find(c=>c.id===id)?.name||'—';
+  m.innerHTML=`<h2>Money</h2><div class="grid"><div class="card"><div class="soft">Income</div><div class="stat" style="color:var(--green)">${ar(inc)}</div></div><div class="card"><div class="soft">Spending</div><div class="stat">${ar(exp)}</div></div><div class="card"><div class="soft">Left</div><div class="stat">${ar(inc-exp)}</div></div></div>
+  <div class="card flex"><select id="tk"><option value="expense">Expense</option><option value="income">Income</option></select><input id="ta" type="number" placeholder="Amount Ar" style="width:140px">
+  <select id="tc">${cats.map(c=>`<option value="${c.id}" data-k="${c.kind}">${esc(c.name)}</option>`).join('')}</select><select id="tac">${acc.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>
+  <input id="tp" placeholder="Where / who" class="grow"><input id="td" type="date" value="${today()}"><button class="btn" id="tadd">Add</button></div>
+  <div class="card">${mo.map(x=>`<div class="row"><span class="grow">${esc(x.payee||cn(x.category_id))}<div class="soft">${esc(x.day)} · ${esc(cn(x.category_id))}${x.note?' · '+esc(x.note):''}</div></span><b style="color:${x.kind==='income'?'var(--green)':'inherit'}">${x.kind==='income'?'+':x.kind==='expense'?'−':''}${ar(x.amount)}</b><a href="#" data-del="${x.id}">delete</a></div>`).join('')||'<p class="soft">No transactions this month.</p>'}</div>`;
+  $('#tadd').onclick=async()=>{const a=Math.round(+$('#ta').value);if(!a)return;await save('transactions',{amount:a,kind:$('#tk').value,category_id:$('#tc').value,account_id:$('#tac').value,payee:$('#tp').value||null,day:$('#td').value});render()};
+  m.querySelectorAll('[data-del]').forEach(a=>a.onclick=async(e)=>{e.preventDefault();await del('transactions',a.dataset.del);render()})},
+ async habits(m){const [h,l]=await Promise.all([rows('habits'),rows('habit_logs')]);const d=today(),act=h.filter(x=>!x.archived),c=(id)=>l.find(x=>x.habit_id===id&&x.day===d);
+  m.innerHTML=`<h2>Habits</h2><div class="card">${act.map(x=>`<div class="row"><span class="chk ${(c(x.id)?.count||0)>=x.target?'on':''}" data-id="${x.id}"></span><span class="grow">${esc(x.name)}</span><span class="soft">${c(x.id)?.count||0} / ${x.target}</span></div>`).join('')||'<p class="soft">No habits yet.</p>'}</div>`;
+  m.querySelectorAll('.chk').forEach(b=>b.onclick=async()=>{const hb=act.find(x=>x.id===b.dataset.id),cur=c(hb.id),n=(cur?.count||0)>=hb.target?0:hb.target;
+   await save('habit_logs',cur?{id:cur.id,count:n}:{habit_id:hb.id,day:d,count:n});render()})},
+ async data(m){const t=await api('/api/tables');m.innerHTML=`<h2>All data</h2><div class="card flex"><select id="tb">${t.map(x=>`<option>${x.name}</option>`).join('')}</select><button class="btn ghost" id="exp">Download CSV</button></div><div class="card" style="overflow:auto" id="tv"></div>`;
+  const show=async()=>{const r=await rows($('#tb').value),cols=r.length?Object.keys(r[0]):[];$('#tv').innerHTML=`<p class="soft">${r.length} rows</p><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${r.slice(0,500).map(x=>`<tr>${cols.map(c=>`<td title="${esc(x[c])}">${esc(x[c])}</td>`).join('')}</tr>`).join('')}</table>`;
+   $('#exp').onclick=()=>{const csv=[cols.join(','),...r.map(x=>cols.map(c=>'"'+String(x[c]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=$('#tb').value+'.csv';a.click()}};
+  $('#tb').onchange=show;show()}};
+render();
+</script></body></html>

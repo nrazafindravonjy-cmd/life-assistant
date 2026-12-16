@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { today } from '../../lib/db';
@@ -9,6 +9,8 @@ import { dayStart, fmtTime, Occurrence, occurrences } from '../../lib/events';
 import { listTasks, Task, toggleDone } from '../../lib/tasks';
 import { todayProgress } from '../../lib/habits';
 import { shortAr } from '../../lib/finance';
+import { maybeAutoBackup } from '../../lib/backup';
+import { syncAll } from '../../lib/sync';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
 import { modules, openModule } from '../../lib/modules';
@@ -18,7 +20,8 @@ import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
 type Stats = { habitsDone: number; habitsTotal: number; spent: number; mood: number | null };
-const moods = ['', 'Low', 'Meh', 'Okay', 'Good', 'Great'];
+const moods = ['', 'Awful', 'Low', 'Okay', 'Good', 'Great'];
+let backgroundDone = false;
 
 const greeting = (h: number) => (h < 5 ? 'Good night,' : h < 12 ? 'Good morning,' : h < 18 ? 'Good afternoon,' : 'Good evening,');
 
@@ -60,6 +63,13 @@ export default function Today() {
   }, [db, day]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
+  useEffect(() => {
+    if (backgroundDone) return;
+    // Once per app launch: weekly backup and a quiet sync with paired phones.
+    backgroundDone = true;
+    maybeAutoBackup(db).catch(() => {});
+    syncAll(db).then((r) => { if (r.some((x) => x.ok)) load(); }).catch(() => {});
+  }, [db, load]);
 
   const toggle = async (t: Task) => { await toggleDone(db, t); load(); };
 

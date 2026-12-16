@@ -58,7 +58,7 @@
       [
         "llama.rn",
         {
-          "enableOpenCL": false
+          "enableOpenCLAndHexagon": false
         }
       ],
       [
@@ -94,6 +94,14 @@
               "resizeMode": "horizontal"
             }
           ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],
