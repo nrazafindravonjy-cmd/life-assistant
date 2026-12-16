@@ -191,6 +191,28 @@ const migrations: string[] = [
     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
   );
   `,
+  `
+  CREATE TABLE lists (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'check', color TEXT, sort REAL NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE list_items (id TEXT PRIMARY KEY NOT NULL, list_id TEXT NOT NULL, text TEXT NOT NULL, qty TEXT, section TEXT, price INTEGER,
+    done INTEGER NOT NULL DEFAULT 0, sort REAL NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE recipes (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, servings INTEGER, minutes INTEGER, ingredients TEXT NOT NULL DEFAULT '',
+    steps TEXT NOT NULL DEFAULT '', tags TEXT, photo TEXT, favorite INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE vault (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, username TEXT, secret TEXT, url TEXT, note TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE people (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, birthday TEXT, phone TEXT, relation TEXT, gifts TEXT, note TEXT,
+    notif_id TEXT, last_contact TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE media (id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, creator TEXT, status TEXT NOT NULL DEFAULT 'want',
+    rating INTEGER, progress TEXT, note TEXT, finished TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE decks (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE cards (id TEXT PRIMARY KEY NOT NULL, deck_id TEXT NOT NULL, front TEXT NOT NULL, back TEXT NOT NULL,
+    ease REAL NOT NULL DEFAULT 2.5, interval INTEGER NOT NULL DEFAULT 0, reps INTEGER NOT NULL DEFAULT 0, due TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE focus (id TEXT PRIMARY KEY NOT NULL, day TEXT NOT NULL, minutes INTEGER NOT NULL, label TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE docs (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, kind TEXT, number TEXT, expires TEXT, photos TEXT NOT NULL DEFAULT '[]',
+    note TEXT, notif_id TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE assets (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'item', place TEXT, value INTEGER,
+    bought TEXT, warranty TEXT, note TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  CREATE TABLE asset_logs (id TEXT PRIMARY KEY NOT NULL, asset_id TEXT NOT NULL, day TEXT NOT NULL, what TEXT NOT NULL, cost INTEGER,
+    odometer INTEGER, next_day TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
