@@ -8,6 +8,7 @@ import { addDays } from '../../lib/dates';
 import { dayStart, fmtTime, Occurrence, occurrences } from '../../lib/events';
 import { listTasks, Task, toggleDone } from '../../lib/tasks';
 import { todayProgress } from '../../lib/habits';
+import { shortAr } from '../../lib/finance';
 import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
 import { modules, openModule } from '../../lib/modules';
@@ -20,7 +21,6 @@ type Stats = { habitsDone: number; habitsTotal: number; spent: number; mood: num
 const moods = ['', 'Low', 'Meh', 'Okay', 'Good', 'Great'];
 
 const greeting = (h: number) => (h < 5 ? 'Good night,' : h < 12 ? 'Good morning,' : h < 18 ? 'Good afternoon,' : 'Good evening,');
-const shortAr = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)}M Ar` : n >= 1000 ? `${Math.round(n / 1000)}k Ar` : `${n} Ar`);
 
 function Ring({ pct }: { pct: number }) {
   const { p } = useTheme();

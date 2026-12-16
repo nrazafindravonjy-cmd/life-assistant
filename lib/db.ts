@@ -113,6 +113,46 @@ const migrations: string[] = [
   ALTER TABLE journal ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
   CREATE INDEX journal_day ON journal(day);
   `,
+  `
+  CREATE TABLE accounts (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'cash', color TEXT,
+    opening INTEGER NOT NULL DEFAULT 0, archived INTEGER NOT NULL DEFAULT 0, sort REAL NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE categories (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, color TEXT, budget INTEGER,
+    sort REAL NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  ALTER TABLE transactions ADD COLUMN account_id TEXT;
+  ALTER TABLE transactions ADD COLUMN to_account_id TEXT;
+  ALTER TABLE transactions ADD COLUMN category_id TEXT;
+  ALTER TABLE transactions ADD COLUMN payee TEXT;
+  ALTER TABLE transactions ADD COLUMN source TEXT;
+  CREATE INDEX tx_day ON transactions(day);
+  CREATE TABLE subscriptions (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, amount INTEGER NOT NULL, account_id TEXT, category_id TEXT,
+    rule TEXT NOT NULL DEFAULT 'month:1', next_day TEXT NOT NULL, remind_days INTEGER NOT NULL DEFAULT 2, autopay INTEGER NOT NULL DEFAULT 0,
+    notif_id TEXT, active INTEGER NOT NULL DEFAULT 1, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE debts (
+    id TEXT PRIMARY KEY NOT NULL, person TEXT NOT NULL, direction TEXT NOT NULL, amount INTEGER NOT NULL,
+    day TEXT NOT NULL, due_day TEXT, note TEXT, notif_id TEXT, settled INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE debt_payments (
+    id TEXT PRIMARY KEY NOT NULL, debt_id TEXT NOT NULL, amount INTEGER NOT NULL, day TEXT NOT NULL, note TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE savings (
+    id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, target INTEGER NOT NULL, deadline TEXT, color TEXT, account_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  CREATE TABLE saving_moves (
+    id TEXT PRIMARY KEY NOT NULL, saving_id TEXT NOT NULL, amount INTEGER NOT NULL, day TEXT NOT NULL,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER
+  );
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {
