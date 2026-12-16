@@ -19,8 +19,8 @@
 - Backup: automatic encrypted weekly export file, copied to the PC when connected; manual export/import any time.
 
 ## 4. Design
-- Inspired by the reference image: perforated "postage stamp" cards, alternating cream/black cards, large numerals, small code labels (e.g. "LA.SYS 000421"), generated gradients instead of photos.
-- Different typography from the reference (to be proposed in a mockup), light + dark themes.
+- Perforated "postage stamp" cards, alternating cream/black cards, large numerals, small code labels (e.g. "LA.SYS 000421"), generated gradients instead of photos.
+- Distinctive typography (to be proposed in a mockup), light + dark themes.
 - Home = Today dashboard (agenda, tasks, habits, budget, mood, AI briefing), each module reachable from a stamp grid.
 
 ## 5. Modules
