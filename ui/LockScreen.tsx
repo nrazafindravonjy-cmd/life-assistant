@@ -45,14 +45,14 @@ export function LockScreen({ mode, onDone }: Props) {
     Haptics.selectionAsync();
     setError('');
     if (k === 'del') return setPinValue((s) => s.slice(0, -1));
-    if (k === 'ok') return pin.length >= 4 && submit(pin);
     if (k === 'bio') return bioUnlock().then((ok) => ok && onDone());
-    const next = (pin + k).slice(0, 8);
+    // New PINs are exactly 4 digits; unlocking still accepts an older longer PIN.
+    const next = (pin + k).slice(0, mode === 'setup' ? 4 : 8);
     setPinValue(next);
     if (mode === 'unlock' && next.length >= 4) checkPin(next).then((ok) => ok && onDone());
   }
 
-  const left = mode === 'unlock' ? (bio ? 'bio' : '') : 'ok';
+  const left = mode === 'unlock' && bio ? 'bio' : '';
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', left, '0', 'del'];
 
   const icon = (k: string) =>
@@ -60,8 +60,6 @@ export function LockScreen({ mode, onDone }: Props) {
       <Svg width={26} height={20} viewBox="0 0 26 20" fill="none" stroke={p.ink} strokeWidth={1.8}><Path d="M8 1h16v18H8L1 10z" /><Path d="M12 6l8 8M20 6l-8 8" /></Svg>
     ) : k === 'bio' ? (
       <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={p.ink} strokeWidth={1.8}><Circle cx={12} cy={12} r={9} /><Circle cx={12} cy={12} r={4} /></Svg>
-    ) : k === 'ok' ? (
-      <T v="semibold">OK</T>
     ) : (
       <T style={{ fontFamily: fonts.bold, fontSize: 26 }}>{k}</T>
     );
@@ -88,8 +86,13 @@ export function LockScreen({ mode, onDone }: Props) {
               </Pressable>
             ))}
         </View>
-        {mode === 'setup' && <T v="label" soft style={{ textAlign: 'center' }}>4 to 8 digits. Your data stays encrypted on this phone.</T>}
       </View>
+      {mode === 'setup' && (
+        <Pressable onPress={() => pin.length === 4 && submit(pin)} disabled={pin.length < 4} accessibilityRole="button"
+          style={({ pressed }) => ({ marginHorizontal: 28, marginBottom: 40, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: p.ink, opacity: pin.length < 4 ? 0.3 : pressed ? 0.8 : 1 })}>
+          <T v="semibold" color={p.bg}>{first ? 'Confirm' : 'Validate'}</T>
+        </Pressable>
+      )}
     </View>
   );
 }
