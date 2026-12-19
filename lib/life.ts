@@ -170,8 +170,8 @@ export const updateItem = (db: SQLiteDatabase, id: string, x: Partial<Pick<ListI
   return db.runAsync(`UPDATE list_items SET ${k.map((c) => `${c} = ?`).join(', ')}, updated_at = ? WHERE id = ?`, ...k.map((c) => x[c] ?? null), T(), id);
 };
 export const deleteItem = (db: SQLiteDatabase, id: string) => soft(db, 'list_items', id);
-export const clearDone = (db: SQLiteDatabase, listId: string) => db.runAsync('UPDATE list_items SET deleted_at = ? WHERE list_id = ? AND done = 1', T(), listId);
-export const uncheckAll = (db: SQLiteDatabase, listId: string) => db.runAsync('UPDATE list_items SET done = 0 WHERE list_id = ? AND deleted_at IS NULL', listId);
+export const clearDone = (db: SQLiteDatabase, listId: string) => db.runAsync('UPDATE list_items SET deleted_at = ?, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE list_id = ? AND done = 1', T(), listId);
+export const uncheckAll = (db: SQLiteDatabase, listId: string) => db.runAsync('UPDATE list_items SET done = 0, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE list_id = ? AND deleted_at IS NULL', listId);
 const packing = ['Passport / ID', 'Phone & charger', 'Power bank', 'Cash & cards', 'Medication', 'Toothbrush & toothpaste', 'Clothes', 'Underwear & socks', 'Rain jacket', 'Sunglasses & sunscreen', 'Water bottle', 'Headphones'];
 /** Parses "2 kg rice" or "rice x3" into a quantity and a name. */
 export function splitQty(s: string) {

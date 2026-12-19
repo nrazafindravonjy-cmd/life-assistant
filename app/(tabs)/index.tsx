@@ -16,6 +16,7 @@ import { QuickAdd } from '../../ui/QuickAdd';
 import { TaskRow } from '../../ui/TaskRow';
 import { byRecent, openModule } from '../../lib/modules';
 import { fonts, tiles, useTheme } from '../../lib/theme';
+import { ModuleGlyph } from '../../ui/ModuleGlyph';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
@@ -146,6 +147,7 @@ export default function Today() {
             <Svg width={112} height={112}>
               <Defs><LinearGradient id={`t${m.id}`} x1="0" y1="0" x2="0.6" y2="1"><Stop offset="0" stopColor={tiles[m.id][0]} /><Stop offset="1" stopColor={tiles[m.id][1]} /></LinearGradient></Defs>
               <Rect width={112} height={112} rx={22} fill={`url(#t${m.id})`} />
+              <ModuleGlyph id={m.id} size={112} />
             </Svg>
             <T v="medium" style={{ marginTop: 8 }} numberOfLines={1}>{m.name}</T>
           </Pressable>

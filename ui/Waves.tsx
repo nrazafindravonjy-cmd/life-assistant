@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
@@ -26,7 +27,7 @@ function wavePath(w: number, h: number, y: number, amp: number, phase: number, t
   return `M${pts.join(' L')} ${top ? `V0 H0Z` : `V${h} H0Z`}`;
 }
 
-export function Waves() {
+export function Waves({ animate = true }: { animate?: boolean }) {
   const { p, dark: isDark } = useTheme();
   const { width: w, height: h } = useWindowDimensions();
   const [now, setNow] = useState(() => new Date());
@@ -38,13 +39,14 @@ export function Waves() {
   }, []);
   useEffect(() => {
     let loop: Animated.CompositeAnimation | null = null;
+    if (!animate) return;
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (reduce) return;
       loop = Animated.loop(Animated.timing(drift, { toValue: 1, duration: 60_000, easing: Easing.linear, useNativeDriver: true }));
       loop.start();
     });
     return () => loop?.stop();
-  }, [drift]);
+  }, [drift, animate]);
 
   const ph = (isDark ? dark : light)[phaseOf(now.getHours())];
   // Sun or moon: rises on the left, sets on the right, follows a low arc above the top waves.
@@ -52,6 +54,10 @@ export function Waves() {
   const t = hour >= 6 && hour < 18 ? (hour - 6) / 12 : ((hour + 6) % 24) / 12;
   const ox = w * (0.12 + 0.76 * t), oy = 150 - Math.sin(Math.PI * t) * 90;
 
+  const paths = useMemo(() => [
+    wavePath(w, h, 168, 14, 0, true), wavePath(w, h, 122, 10, 1.4, true),
+    wavePath(w, h, h - 190, 14, 0.6, false), wavePath(w, h, h - 128, 11, 2.2, false), wavePath(w, h, h - 66, 9, 3.6, false),
+  ], [w, h]);
   const slow = drift.interpolate({ inputRange: [0, 1], outputRange: [0, -w] });
   const fast = drift.interpolate({ inputRange: [0, 1], outputRange: [-w, 0] });
   const layer = (d: string, fill: string, opacity: number, x: Animated.AnimatedInterpolation<number>) => (
@@ -79,11 +85,18 @@ export function Waves() {
         <Circle cx={ox} cy={oy} r={90} fill="url(#orb)" />
         <Circle cx={ox} cy={oy} r={16} fill={ph.orb} opacity={ph.glow} />
       </Svg>
-      {layer(wavePath(w, h, 168, 14, 0, true), p.waves[1], 0.7, slow)}
-      {layer(wavePath(w, h, 122, 10, 1.4, true), p.waves[0], 0.55, fast)}
-      {layer(wavePath(w, h, h - 190, 14, 0.6, false), p.waves[2], 0.8, fast)}
-      {layer(wavePath(w, h, h - 128, 11, 2.2, false), p.waves[3], 0.7, slow)}
-      {layer(wavePath(w, h, h - 66, 9, 3.6, false), p.waves[4], 0.6, fast)}
+      {layer(paths[0], p.waves[1], 0.7, slow)}
+      {layer(paths[1], p.waves[0], 0.55, fast)}
+      {layer(paths[2], p.waves[2], 0.8, fast)}
+      {layer(paths[3], p.waves[3], 0.7, slow)}
+      {layer(paths[4], p.waves[4], 0.6, fast)}
     </View>
   );
+}
+
+/** Waves for a navigator screen: the drift runs only while the screen is in front, so stacked screens cost nothing. */
+export function ScreenWaves() {
+  const [focused, setFocused] = useState(true);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
+  return <Waves animate={focused} />;
 }

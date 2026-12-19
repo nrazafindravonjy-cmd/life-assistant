@@ -115,7 +115,7 @@ export default function GoalScreen() {
         <TextInput value={newTask} onChangeText={setNewTask} onSubmitEditing={async () => {
           if (!newTask.trim()) return;
           const tid = await createTask(db, { title: newTask.trim() });
-          await db.runAsync('UPDATE tasks SET goal_id = ? WHERE id = ?', id, tid);
+          await db.runAsync('UPDATE tasks SET goal_id = ?, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', id, tid);
           setNewTask(''); load();
         }} blurOnSubmit={false} placeholder="+ Add task" placeholderTextColor={p.inkSoft} accessibilityLabel="New task" style={[input, { height: 44 }]} />
       </Glass>

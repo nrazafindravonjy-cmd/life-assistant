@@ -203,7 +203,7 @@ export async function addDebtPayment(db: SQLiteDatabase, d: Debt, amount: number
   await db.runAsync('INSERT INTO debt_payments (id, debt_id, amount, day, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)', Crypto.randomUUID(), d.id, amount, day, t, t);
   if (d.paid + amount >= d.amount) { await cancelReminder(d.notif_id); await db.runAsync('UPDATE debts SET settled = 1, notif_id = NULL, updated_at = ? WHERE id = ?', t, d.id); }
 }
-export const deleteDebtPayment = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE debt_payments SET deleted_at = ? WHERE id = ?', nowMs(), id);
+export const deleteDebtPayment = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE debt_payments SET deleted_at = ?, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', nowMs(), id);
 export async function deleteDebt(db: SQLiteDatabase, d: Debt) {
   await cancelReminder(d.notif_id);
   await db.runAsync('UPDATE debts SET deleted_at = ?, updated_at = ? WHERE id = ?', nowMs(), nowMs(), d.id);

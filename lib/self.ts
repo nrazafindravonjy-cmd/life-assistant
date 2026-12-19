@@ -152,7 +152,7 @@ export async function results(db: SQLiteDatabase, test?: string) {
     `SELECT id, test, day, scores, created_at FROM test_results WHERE deleted_at IS NULL ${test ? 'AND test = ?' : ''} ORDER BY created_at DESC`, ...(test ? [test] : []));
   return rows.map((r) => ({ ...r, scores: JSON.parse(r.scores) as Record<string, number> }));
 }
-export const deleteResult = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE test_results SET deleted_at = ? WHERE id = ?', nowMs(), id);
+export const deleteResult = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE test_results SET deleted_at = ?, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', nowMs(), id);
 
 // Reviews --------------------------------------------------------------------
 export const reviewKinds: Record<string, { name: string; questions: string[] }> = {
@@ -178,4 +178,4 @@ export async function openReview(db: SQLiteDatabase, kind: string) {
 }
 export const saveReview = (db: SQLiteDatabase, id: string, answers: Record<string, string>, rating: number | null) =>
   db.runAsync('UPDATE reviews SET answers = ?, rating = ?, updated_at = ? WHERE id = ?', JSON.stringify(answers), rating, nowMs(), id);
-export const deleteReview = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE reviews SET deleted_at = ? WHERE id = ?', nowMs(), id);
+export const deleteReview = (db: SQLiteDatabase, id: string) => db.runAsync('UPDATE reviews SET deleted_at = ?, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', nowMs(), id);

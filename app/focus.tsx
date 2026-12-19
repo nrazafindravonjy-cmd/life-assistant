@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { addDays, dayLabel } from '../lib/dates';
 import { today } from '../lib/db';
+import { getSetting, setSetting } from '../lib/health';
 import { focusStats, logFocus } from '../lib/life';
 import { cancelReminder, scheduleReminder } from '../lib/notify';
 import { useTheme } from '../lib/theme';
@@ -33,6 +34,20 @@ export default function Focus() {
   const load = useCallback(async () => setStats(await focusStats(db)), [db]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  // A running session survives leaving the screen: it is saved, then restored or logged on return.
+  useEffect(() => {
+    getSetting(db, 'focus.run').then(async (raw) => {
+      if (!raw) return;
+      const r = JSON.parse(raw) as { endAt: number; phase: Phase; len: number; brk: number; label: string; notif: string | null };
+      setLen(r.len); setBrk(r.brk); setLabel(r.label); notif.current = r.notif;
+      if (r.endAt > Date.now()) { setPhase(r.phase); setEndAt(r.endAt); return; }
+      await setSetting(db, 'focus.run', '');
+      if (r.phase === 'focus') { await logFocus(db, r.len, r.label.trim() || null); load(); }
+      const next: Phase = r.phase === 'focus' ? 'break' : 'focus';
+      setPhase(next); setLeft((next === 'focus' ? r.len : r.brk) * 60);
+    });
+  }, [db, load]);
+
   // The end time is absolute, so the timer stays right if the app is in the background.
   useEffect(() => {
     if (!endAt) return;
@@ -41,6 +56,7 @@ export default function Focus() {
       setLeft(s);
       if (s > 0) return;
       clearInterval(tick);
+      await setSetting(db, 'focus.run', '');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       if (phase === 'focus') { await logFocus(db, len, label.trim() || null); load(); }
       const next: Phase = phase === 'focus' ? 'break' : 'focus';
@@ -54,8 +70,9 @@ export default function Focus() {
     if (left === 0) setLeft(mins * 60);
     setEndAt(end);
     notif.current = await scheduleReminder(phase === 'focus' ? 'Focus session done' : 'Break is over', phase === 'focus' ? 'Time for a short break.' : 'Ready for the next session?', end);
+    await setSetting(db, 'focus.run', JSON.stringify({ endAt: end, phase, len, brk, label, notif: notif.current }));
   }
-  async function stop() { await cancelReminder(notif.current); setEndAt(null); }
+  async function stop() { await cancelReminder(notif.current); await setSetting(db, 'focus.run', ''); setEndAt(null); }
   async function reset() { await stop(); setPhase('focus'); setLeft(len * 60); }
 
   const total = (phase === 'focus' ? len : brk) * 60, frac = 1 - left / total;

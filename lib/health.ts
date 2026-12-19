@@ -142,18 +142,23 @@ export async function saveMed(db: SQLiteDatabase, m: Omit<Med, 'id' | 'notif_ids
   return id;
 }
 export async function deleteMed(db: SQLiteDatabase, id: string) {
-  await db.runAsync('UPDATE meds SET active = 0 WHERE id = ?', id);
+  await db.runAsync('UPDATE meds SET active = 0, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', id);
   await rescheduleMed(db, id);
   await soft(db, 'meds', id);
 }
 export const medLogs = (db: SQLiteDatabase, from: string, to = today()) =>
-  db.getAllAsync<{ med_id: string; day: string; slot: string }>('SELECT med_id, day, slot FROM med_logs WHERE day BETWEEN ? AND ?', from, to);
+  db.getAllAsync<{ med_id: string; day: string; slot: string }>('SELECT med_id, day, slot FROM med_logs WHERE day BETWEEN ? AND ? AND deleted_at IS NULL', from, to);
 /** Ticks or unticks one dose; stock goes down or back up by one. */
 export async function toggleDose(db: SQLiteDatabase, m: Med, slot: string, day = today()) {
-  const r = await db.runAsync('DELETE FROM med_logs WHERE med_id = ? AND day = ? AND slot = ?', m.id, day, slot);
-  if (r.changes) { if (m.stock !== null) await db.runAsync('UPDATE meds SET stock = stock + 1 WHERE id = ?', m.id); return false; }
-  await db.runAsync('INSERT INTO med_logs (id, med_id, day, slot, taken_at) VALUES (?, ?, ?, ?, ?)', Crypto.randomUUID(), m.id, day, slot, nowMs());
-  if (m.stock !== null) await db.runAsync('UPDATE meds SET stock = MAX(0, stock - 1) WHERE id = ?', m.id);
+  // Soft delete and revive, so unticking a dose also reaches synced phones.
+  const now = nowMs();
+  const r = await db.runAsync('UPDATE med_logs SET deleted_at = ?, updated_at = ? WHERE med_id = ? AND day = ? AND slot = ? AND deleted_at IS NULL', now, now, m.id, day, slot);
+  if (r.changes) { if (m.stock !== null) await db.runAsync("UPDATE meds SET stock = stock + 1, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?", m.id); return false; }
+  await db.runAsync(
+    'INSERT INTO med_logs (id, med_id, day, slot, taken_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(med_id, day, slot) DO UPDATE SET deleted_at = NULL, taken_at = excluded.taken_at, updated_at = excluded.updated_at',
+    Crypto.randomUUID(), m.id, day, slot, now, now, now,
+  );
+  if (m.stock !== null) await db.runAsync('UPDATE meds SET stock = MAX(0, stock - 1), updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', m.id);
   return true;
 }
 /** Days of medication left at the current number of daily doses. */

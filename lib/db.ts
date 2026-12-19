@@ -216,6 +216,28 @@ const migrations: string[] = [
   `
   CREATE TABLE ai_messages (id TEXT PRIMARY KEY NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL);
   `,
+  `
+  ALTER TABLE med_logs ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE med_logs ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE med_logs ADD COLUMN deleted_at INTEGER;
+  UPDATE med_logs SET created_at = taken_at, updated_at = taken_at;
+  CREATE INDEX med_logs_day ON med_logs(day);
+  CREATE INDEX habit_logs_habit_day ON habit_logs(habit_id, day);
+  CREATE INDEX tx_account ON transactions(account_id);
+  CREATE INDEX tx_to_account ON transactions(to_account_id);
+  CREATE INDEX tasks_goal ON tasks(goal_id);
+  CREATE INDEX task_tags_task ON task_tags(task_id);
+  CREATE INDEX milestones_goal ON milestones(goal_id);
+  CREATE INDEX debt_payments_debt ON debt_payments(debt_id);
+  CREATE INDEX saving_moves_saving ON saving_moves(saving_id);
+  CREATE INDEX list_items_list ON list_items(list_id);
+  CREATE INDEX cards_deck_due ON cards(deck_id, due);
+  CREATE INDEX asset_logs_asset ON asset_logs(asset_id);
+  CREATE INDEX sleep_day ON sleep(day);
+  CREATE INDEX meals_day ON meals(day);
+  CREATE INDEX workouts_day ON workouts(day);
+  CREATE INDEX focus_day ON focus(day);
+  `,
 ];
 
 export async function initDb(db: SQLiteDatabase, key: string) {

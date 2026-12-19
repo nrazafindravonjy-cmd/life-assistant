@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { groups, modules, openModule } from '../../lib/modules';
+import { ModuleGlyph } from '../../ui/ModuleGlyph';
 import { tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
 import { Screen } from '../../ui/Screen';
@@ -31,6 +32,7 @@ export default function More() {
                   <Svg width={40} height={40}>
                     <Defs><LinearGradient id={id} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={tiles[id][0]} /><Stop offset="1" stopColor={tiles[id][1]} /></LinearGradient></Defs>
                     <Rect width={40} height={40} rx={12} fill={`url(#${id})`} />
+                    <ModuleGlyph id={id} size={40} />
                   </Svg>
                   <View style={{ flex: 1 }}>
                     <T v="semibold">{m.name}</T>

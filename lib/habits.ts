@@ -104,7 +104,7 @@ export async function archiveHabit(db: SQLiteDatabase, id: string, archived: boo
   await rescheduleHabit(db, id);
 }
 export async function deleteHabit(db: SQLiteDatabase, id: string) {
-  await db.runAsync('UPDATE habits SET archived = 1 WHERE id = ?', id);
+  await db.runAsync('UPDATE habits SET archived = 1, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE id = ?', id);
   await rescheduleHabit(db, id);
   const t = nowMs();
   await db.runAsync('UPDATE habits SET deleted_at = ?, updated_at = ? WHERE id = ?', t, t, id);
@@ -144,8 +144,8 @@ export async function updateGoal(db: SQLiteDatabase, id: string, patch: GoalPatc
 export async function deleteGoal(db: SQLiteDatabase, id: string) {
   const t = nowMs();
   await db.runAsync('UPDATE goals SET deleted_at = ?, updated_at = ? WHERE id = ?', t, t, id);
-  await db.runAsync('UPDATE habits SET goal_id = NULL WHERE goal_id = ?', id);
-  await db.runAsync('UPDATE tasks SET goal_id = NULL WHERE goal_id = ?', id);
+  await db.runAsync('UPDATE habits SET goal_id = NULL, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE goal_id = ?', id);
+  await db.runAsync('UPDATE tasks SET goal_id = NULL, updated_at = CAST((julianday() - 2440587.5) * 86400000 AS INTEGER) WHERE goal_id = ?', id);
 }
 export async function addMilestone(db: SQLiteDatabase, goalId: string, title: string, due: string | null = null) {
   const t = nowMs();

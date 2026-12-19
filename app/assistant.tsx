@@ -11,7 +11,7 @@ import { Chip } from '../ui/Chip';
 import { Back } from '../ui/Back';
 import { Glass } from '../ui/Glass';
 import { T } from '../ui/Text';
-import { Waves } from '../ui/Waves';
+import { ScreenWaves } from '../ui/Waves';
 
 const suggestions = ['What should I focus on today?', 'How is my spending this month?', 'Plan my week', 'How have I been feeling lately?', 'task call mum tomorrow', 'spent 5000 on food'];
 
@@ -146,7 +146,7 @@ export default function Assistant() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: p.bg }}>
-      <Waves />
+      <ScreenWaves />
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Back />
         <Pressable onPress={() => setSetup(!setup)} hitSlop={12}><T v="label" color={p.accent}>{ready[model.id] ? model.name : 'No model'} ▾</T></Pressable>
