@@ -11,6 +11,7 @@ import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Glass } from '../../ui/Glass';
 import { Pill } from '../../ui/Props';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
@@ -198,7 +199,7 @@ export default function Database() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">←</T></Pressable>
+        <Back />
         <T v="label" soft numberOfLines={1} style={{ flex: 1 }}>{['Pages', ...crumbs.map((c) => c.title || 'Untitled')].join('  /  ')}</T>
         <Pressable onPress={async () => { await updatePage(db, id, { favorite: page.favorite ? 0 : 1 }); load(); }} hitSlop={10} accessibilityLabel="Favourite" style={{ minWidth: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
           <T v="semibold" color={page.favorite ? p.accent : p.inkSoft}>{page.favorite ? '★' : '☆'}</T>

@@ -10,6 +10,7 @@ import {
 import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Glass } from '../../ui/Glass';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
@@ -85,6 +86,7 @@ export default function Notes() {
 
   return (
     <Screen>
+      <Back onPress={() => router.navigate('/')} />
       <T v="hero">Notes</T>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Chip label="Quick notes" on={tab === 'notes'} onPress={() => setTab('notes')} />

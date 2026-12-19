@@ -9,6 +9,7 @@ import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Glass } from '../../ui/Glass';
 import { QuickAdd } from '../../ui/QuickAdd';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { TaskRow } from '../../ui/TaskRow';
 import { T } from '../../ui/Text';
@@ -56,6 +57,7 @@ export default function Tasks() {
 
   return (
     <Screen>
+      <Back onPress={() => router.navigate('/')} />
       <T v="hero">Tasks</T>
       <TextInput value={search} onChangeText={setSearch} placeholder="Search tasks" placeholderTextColor={p.inkSoft} accessibilityLabel="Search tasks"
         style={{ height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: p.glass, borderWidth: 1, borderColor: p.glassBorder, fontFamily: fonts.regular, fontSize: 15, color: p.ink }} />

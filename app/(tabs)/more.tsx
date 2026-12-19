@@ -5,6 +5,7 @@ import { groups, modules, openModule } from '../../lib/modules';
 import { ModuleGlyph } from '../../ui/ModuleGlyph';
 import { tiles, useTheme } from '../../lib/theme';
 import { Glass } from '../../ui/Glass';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
@@ -12,6 +13,7 @@ export default function More() {
   const { p } = useTheme();
   return (
     <Screen>
+      <Back onPress={() => router.navigate('/')} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T v="hero">Everything</T>
         <Pressable onPress={() => router.push('/settings')} hitSlop={8} accessibilityRole="button"

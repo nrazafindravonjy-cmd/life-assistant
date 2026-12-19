@@ -13,6 +13,7 @@ import { Segmented } from '../../ui/Segmented';
 import { Chip } from '../../ui/Chip';
 import { Fab } from '../../ui/Fab';
 import { Glass } from '../../ui/Glass';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
@@ -292,6 +293,7 @@ export default function Money() {
 
   return (
     <Screen overlay={<Fab tabs label="Add a transaction" onPress={() => newTx('expense')} />}>
+      <Back onPress={() => router.navigate('/')} />
       <T v="hero">Money</T>
       <Segmented value={tab} onChange={setTab} options={[['overview', 'Overview'], ['activity', 'Activity'], ['plans', 'Plans'], ['reports', 'Reports']] as const} />
       {tab !== 'plans' && monthNav}

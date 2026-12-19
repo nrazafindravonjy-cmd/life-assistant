@@ -10,6 +10,7 @@ import { fonts, useTheme } from '../../lib/theme';
 import { Chip } from '../../ui/Chip';
 import { Glass } from '../../ui/Glass';
 import { PropValue } from '../../ui/Props';
+import { Back } from '../../ui/Back';
 import { Screen } from '../../ui/Screen';
 import { T } from '../../ui/Text';
 
@@ -115,7 +116,7 @@ export default function PageEditor() {
   return (
     <Screen tabs={false}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Pressable onPress={() => router.back()} hitSlop={12} style={{ minHeight: 44, justifyContent: 'center' }}><T v="semibold">←</T></Pressable>
+        <Back />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'center' }}>
           <T v="label" soft numberOfLines={1}>{['Pages', ...crumbs.map((c) => c.title || 'Untitled')].join('  /  ')}</T>
         </ScrollView>

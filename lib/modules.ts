@@ -25,10 +25,8 @@ export const byRecent = () => [...modules].sort((a, b) => (recent.indexOf(a.id) 
 
 /** Modules grouped by purpose for the "Everything" tab. */
 export const groups: [string, string[]][] = [
-  ['Plan', ['tasks', 'calendar', 'habits']],
-  ['Capture', ['notes', 'journal', 'lists']],
-  ['Wellbeing', ['health', 'self']],
-  ['Money & help', ['finance', 'ai']],
+  ['Plan', ['calendar', 'habits', 'journal']],
+  ['Life', ['lists', 'health', 'self', 'ai']],
 ];
 
 export function openModule(id: string, push: (href: never) => void) {

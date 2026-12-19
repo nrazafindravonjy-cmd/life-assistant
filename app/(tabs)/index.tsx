@@ -83,7 +83,8 @@ export default function Today() {
   const dateLabel = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
-    <Screen>
+    <Screen fill>
+      <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <T v="label" soft>{dateLabel}</T>
         <Pressable onPress={() => router.push('/settings')} accessibilityLabel="Settings"
@@ -96,6 +97,7 @@ export default function Today() {
       </View>
 
       <T v="hero">{greeting(now.getHours())}</T>
+      </View>
 
       <Glass style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <Ring pct={pct} />
@@ -140,7 +142,8 @@ export default function Today() {
         )}
       </Glass>
 
-      <T v="h2" style={{ marginTop: 4 }}>Jump back in</T>
+      <View style={{ gap: 12 }}>
+      <T v="h2">Jump back in</T>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
         {byRecent().slice(0, 6).map((m) => (
           <Pressable key={m.id} onPress={() => openModule(m.id, router.push)} style={{ width: 112 }}>
@@ -153,6 +156,7 @@ export default function Today() {
           </Pressable>
         ))}
       </ScrollView>
+      </View>
     </Screen>
   );
 }
